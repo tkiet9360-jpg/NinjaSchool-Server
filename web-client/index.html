@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101522">
+  <title>Ninja School H5</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app">
+    <header class="topbar"><strong>忍者 NINJA SCHOOL</strong><span id="connection">BẢN H5 • ĐANG CHẠY THỬ</span></header>
+    <section class="stage-wrap">
+      <canvas id="game" width="960" height="540" aria-label="Màn hình game Ninja School"></canvas>
+      <div class="hud"><span>LV. 1</span><span>HP <i></i></span><span>MP <b></b></span></div>
+      <div class="notice" id="notice">Bản dựng thử nghiệm • chưa kết nối máy chủ</div>
+    </section>
+    <nav class="controls" aria-label="Điều khiển game">
+      <div class="move">
+        <button data-key="left" aria-label="Sang trái">◀</button>
+        <button data-key="right" aria-label="Sang phải">▶</button>
+      </div>
+      <div class="actions">
+        <button data-key="jump">NHẢY</button>
+        <button data-key="attack" class="attack">ĐÁNH</button>
+      </div>
+    </nav>
+    <footer>Chạm giữ để di chuyển • Nút ĐÁNH để thử hoạt ảnh</footer>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>
