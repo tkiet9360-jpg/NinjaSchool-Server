@@ -8,7 +8,7 @@ data.byte(1).byte(2).byte(10).byte(20).byte(30).byte(40).byte(2).long(100n).long
 for(let i=0;i<10;i++)data.byte(2).int(i+1).int(i+2);
 data.byte(1).byte(4).byte(2).utf("Spark").short(99);
 const pd=D.parseData(data.bytes());
-assert.equal(pd.version,7);assert.deepEqual(Array.from(pd.assets.image),[4,5,6]);
+assert.equal(pd.version,7);assert.deepEqual(Array.from(pd.assets.arrow),[1,2]);assert.deepEqual(Array.from(pd.assets.effect),[3]);assert.deepEqual(Array.from(pd.assets.image),[4,5,6]);assert.deepEqual(Array.from(pd.assets.part),[7]);assert.deepEqual(Array.from(pd.assets.skill),[8,9]);
 assert.equal(pd.tasks[0][1].mapId,40);assert.equal(pd.experience[1],200n);assert.equal(pd.upgrades.maxPercents[0],10);assert.equal(pd.effects[0].name,"Spark");assert.equal(pd.trailingBytes,0);
 
 const item=w().byte(P.CMD.UPDATE_ITEM).byte(1).byte(1).utf("HP").byte(2).short(1)
