@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { parseMapBytes } = require("./map-renderer.js");
+const { parseMapBytes, applyPlayerAppearance, applyPlayerMove } = require("./map-renderer.js");
 
 const parsed = parseMapBytes(Uint8Array.from([3, 2, 0, 1, 255, 4, 5, 6]));
 assert.equal(parsed.width, 3);
@@ -16,3 +16,29 @@ assert.deepEqual(require("./map-renderer.js").assetScales(1), [1, 4, 3, 2]);
 assert.deepEqual(require("./map-renderer.js").assetScales(2), [3, 4, 2, 1]);
 assert.deepEqual(require("./map-renderer.js").assetScales(3), [4, 3, 2, 1]);
 assert.deepEqual(require("./map-renderer.js").assetScales(0), [1, 4, 3, 2]);
+
+
+const state = { player:{x:0,y:0}, mainPlayerId:null, mainPlayerAppearance:null, players:new Map() };
+assert.equal(applyPlayerAppearance(state, {
+  playerId:101, isMainchar:true, x:120, y:240,
+  headPart:7, weaponPart:3, bodyPart:12, legPart:14, level:25
+}), true);
+assert.equal(state.mainPlayerId,101);
+assert.deepEqual(state.player,{x:120,y:240});
+assert.equal(state.mainPlayerAppearance.headPart,7);
+assert.equal(state.mainPlayerAppearance.bodyPart,12);
+assert.equal(applyPlayerMove(state,{playerId:101,x:144,y:264}),true);
+assert.deepEqual(state.player,{x:144,y:264});
+assert.equal(state.mainPlayerAppearance.x,144);
+
+assert.equal(applyPlayerAppearance(state,{
+  playerId:202, isMainchar:false, x:300, y:360, name:"Ninja", headPart:9
+}),true);
+assert.equal(applyPlayerMove(state,{playerId:202,x:324,y:384}),true);
+assert.deepEqual(
+  {x:state.players.get(202).x,y:state.players.get(202).y},
+  {x:324,y:384}
+);
+assert.equal(applyPlayerMove(state,{playerId:999,x:1,y:2}),false);
+assert.equal(applyPlayerAppearance(state,{playerId:NaN,isMainchar:true,x:0,y:0}),false);
+console.log("Main and remote player state tests passed");
