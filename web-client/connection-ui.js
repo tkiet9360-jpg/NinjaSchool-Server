@@ -47,7 +47,17 @@
         part:detail.assets?.part,
         skill:detail.assets?.skill
       };
-      addMessage("Đã nhận bộ tài nguyên gốc từ máy chủ • ảnh "+(detail.assets?.image?.length||0)+" byte • ghép bộ phận "+(detail.assets?.part?.length||0)+" byte.");
+      try {
+        const decoder=window.NinjaSchoolSpriteData;
+        if(!decoder) throw new Error("Chưa nạp bộ giải mã sprite");
+        const images=decoder.parseNinjaImageTable(detail.assets.image);
+        const parts=decoder.parseNinjaPartTable(detail.assets.part);
+        window.NinjaSchoolSpriteTables={images,parts};
+        addMessage("Đã giải mã bảng sprite gốc • "+images.length+" ảnh • "+parts.length+" bộ phận nhân vật.");
+      } catch(error) {
+        window.NinjaSchoolSpriteTables=null;
+        addMessage("Không giải mã được bảng sprite: "+error.message);
+      }
     });
     ["items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
     c.addEventListener("player-add", e => {
