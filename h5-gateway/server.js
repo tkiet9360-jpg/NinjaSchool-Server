@@ -19,7 +19,7 @@ if (GAME_HOST && (!Number.isInteger(GAME_PORT) || GAME_PORT < 1 || GAME_PORT > 6
 let active = 0;
 const rooms = new Map();
 const TEST_ROOM_LIMIT = 2;
-const CLIENT_DIR = path.resolve(__dirname, "../h5-client");
+const CLIENT_DIR = path.resolve(__dirname, "../web-client");
 const DATA_DIR = path.resolve(__dirname, "../data");
 
 const server = http.createServer((req, res) => {
@@ -37,22 +37,32 @@ const server = http.createServer((req, res) => {
     const filePath = path.resolve(DATA_DIR, "." + pathname.slice(5));
     if (!filePath.startsWith(DATA_DIR + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
     const ext = path.extname(filePath).toLowerCase();
-    const types = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
-    if (!types[ext]) { res.writeHead(404); return res.end("Not found"); }
+    const types = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".bin": "application/octet-stream" };
+    const contentType = types[ext] || (ext ? null : "application/octet-stream");
+    if (!contentType) { res.writeHead(404); return res.end("Not found"); }
     return fs.readFile(filePath, (err, data) => {
       if (err) { res.writeHead(404); return res.end("Asset not found"); }
-      res.writeHead(200, { "content-type": types[ext], "cache-control": "public, max-age=86400" });
+      res.writeHead(200, { "content-type": contentType, "cache-control": "public, max-age=86400" });
       res.end(data);
     });
   }
-  const files = { "/": "index.html", "/index.html": "index.html", "/protocol.js": "protocol.js" };
-  const filename = files[pathname];
-  if (!filename) { res.writeHead(404); return res.end("Not found"); }
-  const filePath = path.join(CLIENT_DIR, filename);
+  const filePath = path.resolve(CLIENT_DIR, "." + (pathname === "/" ? "/index.html" : pathname));
+  if (!filePath.startsWith(CLIENT_DIR + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
+  const ext = path.extname(filePath).toLowerCase();
+  const types = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon"
+  };
+  const contentType = types[ext];
+  if (!contentType) { res.writeHead(404); return res.end("Not found"); }
   fs.readFile(filePath, (err, data) => {
-    if (err) { res.writeHead(500); return res.end("H5 client file unavailable"); }
-    const type = filename.endsWith(".js") ? "text/javascript; charset=utf-8" : "text/html; charset=utf-8";
-    res.writeHead(200, { "content-type": type, "cache-control": "no-cache" });
+    if (err) { res.writeHead(404); return res.end("Client file not found"); }
+    res.writeHead(200, { "content-type": contentType, "cache-control": ext === ".html" ? "no-cache" : "public, max-age=3600" });
     res.end(data);
   });
 });
