@@ -17,6 +17,11 @@ function ninjaSchoolAssetScales(dpr) {
   const preferred = scale >= 3 ? 4 : scale >= 2 ? 3 : scale >= 1.5 ? 2 : 1;
   return [preferred, 4, 3, 2, 1].filter((value, index, all) => all.indexOf(value) === index);
 }
+function ninjaSchoolMobPlacement(mob,width,height) {
+  if(!mob||!Number.isFinite(mob.x)||!Number.isFinite(mob.y)||
+     !Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return null;
+  return {x:mob.x-width/2,y:mob.y-height,flip:Number.isFinite(mob.dir)&&mob.dir<=0};
+}
 function applyNinjaPlayerAppearance(state, player) {
   if (!state || !player || !Number.isFinite(player.playerId)) return false;
   if (player.isMainchar) {
@@ -49,6 +54,7 @@ function applyNinjaPlayerMove(state, move) {
 if (typeof module !== "undefined" && module.exports) module.exports = {
   parseMapBytes: parseNinjaSchoolMapBytes,
   assetScales: ninjaSchoolAssetScales,
+  mobPlacement: ninjaSchoolMobPlacement,
   applyPlayerAppearance: applyNinjaPlayerAppearance,
   applyPlayerMove: applyNinjaPlayerMove
 };
@@ -182,11 +188,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     const w=image.naturalWidth,h=image.naturalHeight;
     // Original Mob.paint() draws ordinary mobs bottom-centered and flips
     // only when dir <= 0; Mob's constructor defaults dir to 1.
-    const flip=Number.isFinite(mob.dir)&&mob.dir<=0;
-    if(flip) {
+    const placement=ninjaSchoolMobPlacement(mob,w,h);
+    if(!placement)return false;
+    if(placement.flip) {
       ctx.save();ctx.translate(mob.x,mob.y-h);ctx.scale(-1,1);
       ctx.drawImage(image,-w/2,0,w,h);ctx.restore();
-    } else ctx.drawImage(image,mob.x-w/2,mob.y-h,w,h);
+    } else ctx.drawImage(image,placement.x,placement.y,w,h);
     return true;
   }
   function setMap(info) {
