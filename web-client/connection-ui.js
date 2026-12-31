@@ -3,6 +3,7 @@
   const status = $("netStatus"), button = $("connectBtn");
   let client = null;
   let selectedMobIndex = -1;
+  const requestedMobTemplates = new Set();
   const show = (message, bad=false) => { status.textContent=message; status.style.color=bad?"#ff9d9d":"#b8e7c5"; };
   const addMessage = message => { const p=document.createElement("p");p.textContent=message;$("serverMessages").prepend(p); };
   function bind(c) {
