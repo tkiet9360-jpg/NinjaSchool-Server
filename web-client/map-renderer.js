@@ -19,7 +19,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const canvas = typeof document !== "undefined" ? document.getElementById("game") : null;
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0 };
+  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
@@ -50,6 +50,25 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       } catch(e) { if(i===paths.length-1) throw e; return tryPath(i+1); }
     };
     return tryPath(0);
+  }
+  function setTreeMap(data) {
+    for (const entry of world.treeImages.values()) if (entry.url) URL.revokeObjectURL(entry.url);
+    world.treeImages.clear();
+    for (const item of data.images || []) {
+      const blob = new Blob([item.bytes], { type: "image/png" });
+      const url = URL.createObjectURL(blob), img = new Image();
+      img.onload = () => { if (world.treeImages.get(item.id)?.url === url) draw(); };
+      img.onerror = () => { URL.revokeObjectURL(url); world.treeImages.delete(item.id); };
+      img.src = url;
+      world.treeImages.set(item.id, { img, url });
+    }
+    world.treeLayers = { behind:data.behind||[], middle:data.middle||[], top:data.top||[] };
+  }
+  function drawTreeLayer(layer) {
+    for (const item of layer || []) {
+      const entry = world.treeImages.get(item.id);
+      if (entry && entry.img.complete && entry.img.naturalWidth > 0) ctx.drawImage(entry.img, item.x*TILE, item.y*TILE);
+    }
   }
   function setMap(info) {
     world.map=info; world.player={x:info.playerX||0,y:info.playerY||0};
@@ -82,7 +101,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
         ctx.fillStyle=palette[id%palette.length];ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
         ctx.fillStyle="rgba(255,255,255,.055)";ctx.fillRect(x*TILE,y*TILE,TILE-1,TILE-1);
       }
-      (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
+      drawTreeLayer(world.treeLayers.behind);\n      (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
       (m.npcs||[]).forEach(o=>marker(o.x,o.y,"#70c6f2","NPC",7));
       (m.mobs||[]).forEach(o=>{
         if(o.disabled || o.hp<=0)return;
@@ -94,7 +113,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
         ctx.fillRect(x-13,y+11,26*ratio,4);
       });
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
-      marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      drawTreeLayer(world.treeLayers.middle);\n      marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);\n      drawTreeLayer(world.treeLayers.top);
       ctx.restore();
     } else {
       ctx.fillStyle="#fff";ctx.font="bold 22px system-ui";ctx.textAlign="center";
@@ -119,5 +138,5 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
     }
     return true;
   }
-  window.NinjaSchoolWorld={setMap,draw,move,parseMapBytes,setClient(client){world.client=client;},setPlayerMove(p){if(world.map)world.player={x:p.x,y:p.y};}};
+  window.NinjaSchoolWorld={setMap,setTreeMap,draw,move,parseMapBytes,setClient(client){world.client=client;},setPlayerMove(p){if(world.map)world.player={x:p.x,y:p.y};}};
 })();
