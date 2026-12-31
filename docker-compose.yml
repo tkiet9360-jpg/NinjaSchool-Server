@@ -9,8 +9,8 @@ services:
       DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
     volumes:
       - ninja_db:/var/lib/mysql
-      - ./ninja.sql:/docker-entrypoint-initdb.d/10-ninja.sql:ro
-      - ./tgame.sql:/docker-entrypoint-initdb.d/20-tgame.sql:ro
+      - ./ninja.sql:/opt/init/ninja.sql:ro
+      - ./tgame.sql:/opt/init/tgame.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p\"$$MARIADB_ROOT_PASSWORD\" --silent"]
       interval: 10s
