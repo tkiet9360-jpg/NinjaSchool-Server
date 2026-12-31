@@ -227,14 +227,19 @@ public class GameServer {
         return value;
     }
 
+    private static String envOrDefault(String name, String fallback) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
     public void loadConfig() {
         try (FileInputStream fileInputStream = new FileInputStream("server.properties")) {
             Properties prop = new Properties();
             prop.load(fileInputStream);
             // Server config
             server = Integer.parseInt(prop.getProperty("server.id"));
-            port = Integer.parseInt(prop.getProperty("server.port"));
-            portWeb = Integer.parseInt(prop.getProperty("server.portWeb"));
+            port = Integer.parseInt(envOrDefault("SERVER_PORT", prop.getProperty("server.port")));
+            portWeb = Integer.parseInt(envOrDefault("SERVER_WEB_PORT", prop.getProperty("server.portWeb")));
             limitCCU = Integer.parseInt(prop.getProperty("server.limitCCU"));
             language = Integer.parseInt(prop.getProperty("server.language"));
             timeMaintenance = LocalTime.parse(prop.getProperty("server.maintenance"), DateTimeFormatter.ofPattern("H:m"));
@@ -247,14 +252,14 @@ public class GameServer {
             chestRate = Integer.parseInt(prop.getProperty("server.chestRate"));
             // Database init
             Database.createPool(
-                prop.getProperty("database.host"),
+                envOrDefault("DATABASE_HOST", prop.getProperty("database.host")),
                 prop.getProperty("database.name"),
                 prop.getProperty("database.user"),
                 envRequired("DATABASE_PASSWORD"),
                 Integer.parseInt(prop.getProperty("database.maxPool"))
             );
             Database.createPoolWeb(
-                prop.getProperty("database2.host"),
+                envOrDefault("DATABASE2_HOST", prop.getProperty("database2.host")),
                 prop.getProperty("database2.name"),
                 prop.getProperty("database2.user"),
                 envRequired("DATABASE2_PASSWORD"),
