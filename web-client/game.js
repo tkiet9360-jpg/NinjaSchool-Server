@@ -38,7 +38,12 @@
     state.x=Math.max(35,Math.min(W-35,state.x+state.vx*dt));
     if(!state.onGround){state.vy+=.55*dt;state.y+=state.vy*dt;if(state.y>=floor){state.y=floor;state.vy=0;state.onGround=true;}}
     if(state.attack>0)state.attack=Math.max(0,state.attack-dt);
-    ctx.clearRect(0,0,W,H);drawBackground();drawNinja();
+    ctx.clearRect(0,0,W,H);
+    if(window.NinjaSchoolWorld && window.NinjaSchoolWorld.draw()) {
+      if(dir) window.NinjaSchoolWorld.move(dir);
+      requestAnimationFrame(frame); return;
+    }
+    drawBackground();drawNinja();
     ctx.fillStyle="#fff";ctx.font="bold 14px system-ui";ctx.fillText("LÀNG NINJA",28,35);
     requestAnimationFrame(frame);
   }
