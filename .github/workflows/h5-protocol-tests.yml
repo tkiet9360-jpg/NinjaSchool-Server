@@ -71,3 +71,20 @@ jobs:
         run: docker build --tag ninja-school-bridge:ci websocket-bridge
       - name: Validate Compose configuration
         run: cp .env.example .env && docker compose config --quiet
+      - name: Smoke-test MariaDB initialization and SQL imports
+        run: |
+          cp .env.example .env
+          set -a
+          . ./.env
+          set +a
+          trap 'docker compose down -v' EXIT
+          docker compose up -d database
+          for attempt in $(seq 1 60); do
+            if docker compose exec -T database mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent; then break; fi
+            sleep 2
+          done
+          ninja_tables=$(docker compose exec -T database mariadb -uninjaapp -p"$DB_APP_PASSWORD" -Nse 'SHOW TABLES' ninja | wc -l)
+          tgame_tables=$(docker compose exec -T database mariadb -uninjaapp -p"$DB_APP_PASSWORD" -Nse 'SHOW TABLES' tgame | wc -l)
+          test "$ninja_tables" -gt 0
+          test "$tgame_tables" -gt 0
+          echo "Imported tables: ninja=$ninja_tables tgame=$tgame_tables"
