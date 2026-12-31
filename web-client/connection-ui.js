@@ -59,7 +59,7 @@
       show("Đã nhận bản đồ "+m.displayName+" từ máy chủ.");
     });
     c.addEventListener("teleport", e => addMessage("Dịch chuyển nhân vật • tọa độ "+(e.detail.x??"—")+", "+(e.detail.y??"—")));
-    c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y); });
+    c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); });
 
   }
   function renderMobTargets(map){
