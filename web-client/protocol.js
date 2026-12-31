@@ -178,7 +178,7 @@
   // Server Player.doMove reads exactly two signed shorts (x, y).
   function buildPlayerMove(x, y) { return payloadWriter().short(x).short(y).bytes(); }
   // Player.doSkillSelect reads a single signed short skill id.
-  function buildSkillSelect(skillId) { return frame(CMD.SKILL_SELECT, payloadWriter().short(skillId).bytes()); }
+  function buildSkillSelect(skillId) { if (!Number.isInteger(skillId) || skillId < -32768 || skillId > 32767) throw new RangeError("Skill ID must be a signed 16-bit integer"); return frame(CMD.SKILL_SELECT, payloadWriter().short(skillId).bytes()); }
   // ServerController routes CHAT_MAP to Player.doChatPlayer, which reads one UTF string.
   function buildChatMap(message) { return frame(CMD.CHAT_MAP, payloadWriter().utf(String(message).trim()).bytes()); }
   function parseChatMap(payload) {
