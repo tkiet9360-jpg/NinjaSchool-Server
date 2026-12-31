@@ -24,7 +24,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const canvas = typeof document !== "undefined" ? document.getElementById("game") : null;
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
+  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, players:new Map(), treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
@@ -129,6 +129,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
       drawTreeLayer(world.treeLayers.middle);
       marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      for (const player of world.players.values()) {
+        if (player.isMainchar) continue;
+        marker(player.x,player.y,"#8bd6ff",player.name || ("P"+player.playerId),8);
+        if (Number.isFinite(player.hp) && Number.isFinite(player.hpFull) && player.hpFull > 0) {
+          const ratio=Math.max(0,Math.min(1,player.hp/player.hpFull));
+          ctx.fillStyle="#111827";ctx.fillRect(player.x-13,player.y+11,26,4);
+          ctx.fillStyle="#55cf87";ctx.fillRect(player.x-13,player.y+11,26*ratio,4);
+        }
+      }
       drawTreeLayer(world.treeLayers.top);
       ctx.restore();
     } else {
@@ -154,5 +163,23 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
     }
     return true;
   }
-  window.NinjaSchoolWorld={setMap,setTreeMap,draw,move,parseMapBytes,setClient(client){world.client=client;},setPlayerMove(p){if(world.map)world.player={x:p.x,y:p.y};}};
+  window.NinjaSchoolWorld={
+    setMap,setTreeMap,draw,move,parseMapBytes,
+    setClient(client){world.client=client;},
+    setPlayerMove(p){
+      if(!world.map)return;
+      if(p.playerId===undefined || p.playerId===null) world.player={x:p.x,y:p.y};
+      else {
+        const player=world.players.get(p.playerId);
+        if(player) Object.assign(player,{x:p.x,y:p.y});
+      }
+    },
+    setPlayerAppearance(p){
+      if(!p || !Number.isFinite(p.playerId))return;
+      if(p.isMainchar){world.player={x:p.x,y:p.y};return;}
+      const previous=world.players.get(p.playerId)||{};
+      world.players.set(p.playerId,{...previous,...p});
+    },
+    removePlayer(playerId){world.players.delete(playerId);}
+  };
 })();
