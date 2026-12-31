@@ -142,3 +142,21 @@ treeTransport.handlePacket({ command: P.CMD.TREE_MAP, payload: P.payloadWriter()
 assert.deepEqual(treeEvent.behind,[]);
 assert.deepEqual(treeEvent.middle,[]);
 assert.deepEqual(treeEvent.top,[]);
+
+const mobRequestClient = new Transport({ url: "wss://bridge.example/game" });
+mobRequestClient.socket = { readyState: FakeWebSocket.OPEN, send(data) { this.last = Uint8Array.from(data); } };
+mobRequestClient.codec.setKey([0x22]);
+mobRequestClient.requestNpcTemplate(240);
+const mobRequestReader = new P.Codec(); mobRequestReader.setKey([0x22]);
+const mobRequestPacket = mobRequestReader.push(mobRequestClient.socket.last)[0];
+assert.equal(mobRequestPacket.command, P.CMD.NOT_MAP);
+assert.deepEqual(Array.from(mobRequestPacket.payload), [P.CMD.REQUEST_NPCTEMPLATE & 255, 240]);
+assert.throws(() => mobRequestClient.requestNpcTemplate(256), /Invalid mob template/);
+
+const mobResponseClient = new Transport({ url: "wss://bridge.example/game" });
+let mobTemplateEvent;
+mobResponseClient.addEventListener("mob-template", e => { mobTemplateEvent = e.detail; });
+const mobResponse = P.payloadWriter().short(12).byte(0).byte(0).bool(false).int(0).bytes();
+mobResponseClient.handlePacket({ command: P.CMD.REQUEST_NPCTEMPLATE, payload: mobResponse });
+assert.equal(mobTemplateEvent.templateId, 12);
+assert.equal(mobTemplateEvent.trailingBytes, 0);
