@@ -38,6 +38,10 @@
       renderSkills();
     });
     ["data","items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
+    c.addEventListener("player-add", e => {
+      const p=e.detail;
+      if(p.isMainchar && $("hudLevel")) $("hudLevel").textContent="LV. "+(p.level ?? "—");
+    });
     c.addEventListener("player-loaded", e => {
       const p=e.detail;
       if(p.name) addMessage("Đã vào game: "+p.name+" • HP "+p.hp+"/"+p.hpFull+" • MP "+p.mp+"/"+p.mpFull+" • Xu "+p.xu+" • Yên "+p.yen);
