@@ -45,7 +45,32 @@
     r.done();
     return parts;
   }
-  const api={parseNinjaImageTable,parseNinjaPartTable,PART_FRAME_COUNTS};
+  // Verified CharInfo[0] idle pose from the original client.
+  // Layer order follows the original character paint routine: weapon, leg, head, body.
+  const STANDING_POSE=[
+    {slot:"weapon",field:"weaponPart",frame:1,x:-9,y:45},
+    {slot:"leg",field:"legPart",frame:1,x:-7,y:7},
+    {slot:"head",field:"headPart",frame:0,x:-10,y:32},
+    {slot:"body",field:"bodyPart",frame:1,x:-11,y:15}
+  ];
+  function resolveStandingPose(parts,appearance,facingRight=true){
+    if(!Array.isArray(parts)||!appearance)return [];
+    const layers=[];
+    for(const pose of STANDING_POSE){
+      const partId=appearance[pose.field];
+      if(!Number.isInteger(partId)||partId<0)continue;
+      const part=parts[partId],entry=part&&part.frames&&part.frames[pose.frame];
+      if(!entry||!Number.isInteger(entry.imageId)||entry.imageId<0)continue;
+      layers.push({
+        slot:pose.slot,imageId:entry.imageId,
+        xOffset:facingRight?pose.x+entry.dx:-pose.x-entry.dx,
+        yOffset:-pose.y+entry.dy,
+        flipX:!facingRight
+      });
+    }
+    return layers;
+  }
+  const api={parseNinjaImageTable,parseNinjaPartTable,resolveStandingPose,STANDING_POSE,PART_FRAME_COUNTS};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   root.NinjaSchoolSpriteData=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
