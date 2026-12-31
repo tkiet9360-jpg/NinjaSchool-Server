@@ -223,6 +223,23 @@
     return {...p, remaining:r.b.slice(r.p), ...r.done()};
   }
 
+  // Broadcast format verified in Player.doAttackNpc(): int playerId, byte skillTemplateId, then target mob indexes.
+  function parsePlayerAttackNpc(payload) {
+    const r=new Reader(payload),playerId=r.i32(),skillId=r.u8(),mobIndexes=[];
+    while(r.p<r.b.length)mobIndexes.push(r.u8());
+    if(!mobIndexes.length||mobIndexes.length>20)throw new RangeError("Invalid PLAYER_ATTACK_NPC target list");
+    return {playerId,skillId,mobIndexes,...r.done()};
+  }
+
+  // Broadcast format verified in Player.sendShowAtt(): int playerId, byte skillTemplateId, then int player IDs.
+  function parsePlayerAttackPlayer(payload) {
+    const r=new Reader(payload),playerId=r.i32(),skillId=r.u8(),targetPlayerIds=[];
+    if((r.b.length-r.p)%4!==0)throw new RangeError("Invalid PLAYER_ATTACK_PLAYER target list");
+    while(r.p<r.b.length)targetPlayerIds.push(r.i32());
+    if(!targetPlayerIds.length||targetPlayerIds.length>20)throw new RangeError("Invalid PLAYER_ATTACK_PLAYER target list");
+    return {playerId,skillId,targetPlayerIds,...r.done()};
+  }
+
   function parseMapInfo(payload) {
     const r = new Reader(payload);
     const map = {
@@ -249,6 +266,6 @@
     return {...map,...r.done()};
   }
 
-  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parsePlayerAppearance,parseSkill,parseTreeMap,parseMobTemplate});
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parsePlayerAppearance,parseSkill,parseTreeMap,parseMobTemplate,parsePlayerAttackNpc,parsePlayerAttackPlayer});
   if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
 })(typeof globalThis!=="undefined"?globalThis:this);
