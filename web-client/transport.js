@@ -87,6 +87,26 @@
         this.emit("packet", { command: packet.command, subCommand: P.CMD.UPDATE_VERSION, payload: packet.payload.slice(1), label: "UPDATE_VERSION", note: "Server sent version and appearance data. The H5 client still needs to parse and acknowledge this payload." });
         return;
       }
+      if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && root.NinjaSchoolData) {
+        const sub = packet.payload[0] & 255;
+        const decoders = new Map([
+          [P.CMD.UPDATE_DATA & 255, ["data", root.NinjaSchoolData.parseData]],
+          [P.CMD.UPDATE_ITEM & 255, ["items", root.NinjaSchoolData.parseItem]],
+          [P.CMD.UPDATE_MAP & 255, ["maps", root.NinjaSchoolData.parseMap]],
+          [P.CMD.UPDATE_SKILL & 255, ["skills", root.NinjaSchoolData.parseSkill]]
+        ]);
+        const entry = decoders.get(sub);
+        if (entry) {
+          try {
+            const decoded = entry[1](packet.payload);
+            this.emit(entry[0], decoded);
+            this.emit("packet", { command: packet.command, subCommand: sub, label: "DECODED_" + entry[0].toUpperCase(), decoded });
+          } catch (error) {
+            this.emit("error", { message: "Could not decode server " + entry[0] + " data: " + error.message });
+          }
+          return;
+        }
+      }
       if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.SELECT_PLAYER & 255)) {
         try { this.emit("characters", P.parseCharacterList(packet.payload)); }
         catch (error) { this.emit("error", { message: "Could not parse character list: " + error.message }); }
