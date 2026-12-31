@@ -11,6 +11,16 @@
   const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0 };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
+  function parseMapBytes(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    if (bytes.length < 3) throw new Error("Tệp bản đồ không hợp lệ");
+    const width = bytes[0], height = bytes[1];
+    const expected = width * height;
+    if (!width || !height || expected > 65536 || bytes.length !== expected + 2) {
+      throw new Error("Kích thước hoặc dữ liệu bản đồ không khớp");
+    }
+    return { width, height, tiles: bytes.slice(2) };
+  }
   function loadMap(id) {
     const paths=["../data/map/"+id,"/data/map/"+id,"./data/map/"+id];
     const tryPath=async i=>{
@@ -19,10 +29,7 @@
         const response=await fetch(paths[i],{cache:"force-cache"});
         if(!response.ok) throw new Error("HTTP "+response.status);
         const bytes=new Uint8Array(await response.arrayBuffer());
-        if(bytes.length<3) throw new Error("Tệp bản đồ không hợp lệ");
-        const width=bytes[0],height=bytes[1];
-        if(!width||!height||bytes.length<2+width*height) throw new Error("Kích thước bản đồ không khớp");
-        return {width,height,tiles:bytes.slice(2,2+width*height)};
+        return parseMapBytes(bytes);
       } catch(e) { if(i===paths.length-1) throw e; return tryPath(i+1); }
     };
     return tryPath(0);
@@ -87,5 +94,6 @@
     }
     return true;
   }
-  window.NinjaSchoolWorld={setMap,draw,move,setClient(client){world.client=client;},setPlayerMove(p){if(world.map)world.player={x:p.x,y:p.y};}};
+  window.NinjaSchoolWorld={setMap,draw,move,parseMapBytes,setClient(client){world.client=client;},setPlayerMove(p){if(world.map)world.player={x:p.x,y:p.y};}};
+  if (typeof module !== "undefined" && module.exports) module.exports = { parseMapBytes };
 })();
