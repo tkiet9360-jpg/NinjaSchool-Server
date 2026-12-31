@@ -48,11 +48,26 @@
       const ws = new WebSocket(this.url);
       this.socket = ws;
       ws.binaryType = "arraybuffer";
+      const clearTimer = () => {
+        if (this.connectionTimer !== null) clearTimeout(this.connectionTimer);
+        this.connectionTimer = null;
+      };
+      const armTimer = (expectedState, message) => {
+        clearTimer();
+        this.connectionTimer = setTimeout(() => {
+          if (this.socket !== ws || ws.readyState >= 2 || this.state !== expectedState) return;
+          this.emit("error", { message });
+          this.setState("timeout");
+          ws.close(4000, "protocol timeout");
+        }, 15000);
+      };
       ws.onopen = () => {
         this.setState("waiting-session-key");
+        armTimer("waiting-session-key", "Máy chủ không gửi khóa phiên sau 15 giây.");
         ws.send(P.frame(P.CMD.GET_SESSION_ID, []));
       };
       ws.onmessage = event => {
+        if (this.state === "waiting-session-key" || this.state === "waiting-login") clearTimer();
         if (!(event.data instanceof ArrayBuffer)) {
           this.emit("error", { message: "Bridge must return binary WebSocket frames" });
           return;
@@ -68,6 +83,8 @@
       };
       ws.onerror = () => this.emit("error", { message: "WebSocket connection failed; check bridge URL, TLS and server logs" });
       ws.onclose = event => {
+        clearTimer();
+        this.credentials = null;
         this.setState("disconnected", { code: event.code, reason: event.reason });
       };
     }
@@ -88,6 +105,7 @@
         this.setState("sending-client-info");
         this.send(this.codec.encode(P.CMD.NOT_LOGIN, P.buildClientInfo(this.clientOptions).slice(3)));
         this.setState("waiting-login");
+        armTimer("waiting-login", "Máy chủ không phản hồi đăng nhập sau 15 giây.");
         const loginPacket = this.codec.encode(P.CMD.NOT_LOGIN, P.buildLogin(this.credentials.username, this.credentials.password, this.clientOptions).slice(3));
         this.send(loginPacket);
         // The password is no longer needed after the login frame is sent.
@@ -291,6 +309,9 @@
     }
     close() {
       this.closedByUser = true;
+      if (this.connectionTimer !== null) clearTimeout(this.connectionTimer);
+      this.connectionTimer = null;
+      this.credentials = null;
       if (this.socket) this.socket.close(1000, "client close");
       this.setState("closing");
     }
