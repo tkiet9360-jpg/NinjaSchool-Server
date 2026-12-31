@@ -153,7 +153,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       const frame=template.frames[frameIndex],atlas=template.images[0];
       if(!atlas||!atlas.complete||!atlas.naturalWidth)return false;
       let drawn=0;
-      for(const part of frame) {
+      const orderedParts=template.templateId>=236 ? frame.slice().sort((a,b)=>(a.onTop||0)-(b.onTop||0)) : frame;
+      for(const part of orderedParts) {
         const info=template.imageInfo[part.imageInfoId];
         if(!info||info.width<=0||info.height<=0)continue;
         const sx=info.x,sy=info.y,sw=info.width,sh=info.height;
