@@ -16,3 +16,8 @@ GRANT ALL PRIVILEGES ON ninja.* TO 'ninjaapp'@'%';
 GRANT ALL PRIVILEGES ON tgame.* TO 'ninjaapp'@'%';
 FLUSH PRIVILEGES;
 SQL
+
+# The phpMyAdmin dumps do not issue CREATE DATABASE or USE statements.
+# Import each one explicitly into its intended schema.
+mariadb --protocol=socket -uroot -p"$MARIADB_ROOT_PASSWORD" --database=ninja < /opt/init/ninja.sql
+mariadb --protocol=socket -uroot -p"$MARIADB_ROOT_PASSWORD" --database=tgame < /opt/init/tgame.sql
