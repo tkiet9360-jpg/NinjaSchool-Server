@@ -230,13 +230,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       if(!world.map)return;
       if(p.playerId===undefined || p.playerId===null) world.player={x:p.x,y:p.y};
       else applyNinjaPlayerMove(world,p);
+      draw();
     },
     setPlayerAppearance(p){
-      applyNinjaPlayerAppearance(world,p);
+      if(applyNinjaPlayerAppearance(world,p)) draw();
     },
     removePlayer(playerId){
       world.players.delete(playerId);
       if(playerId===world.mainPlayerId){world.mainPlayerId=null;world.mainPlayerAppearance=null;}
+      draw();
     }
   };
 })();
