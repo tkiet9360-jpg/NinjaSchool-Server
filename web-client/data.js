@@ -128,7 +128,11 @@
     const imageCount = r.u8();
     if (imageCount > 16) throw new RangeError("Unreasonable mob image count");
     const images = [];
-    for (let i=0;i<imageCount;i++) images.push(r.blob());
+    // Original client special-cases templates 98/99: one shared image is
+    // assigned to three frame slots even though the packet count is larger.
+    const imageBlobCount=(templateId===98||templateId===99)?Math.min(imageCount,1):imageCount;
+    for (let i=0;i<imageBlobCount;i++) images.push(r.blob());
+    if((templateId===98||templateId===99)&&images.length===1) images.push(images[0],images[0]);
     const hasBossSequences = r.bool();
     const bossMove = [], bossAttack = [];
     if (hasBossSequences) {
