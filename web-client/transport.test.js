@@ -13,6 +13,8 @@ class FakeWebSocket {
 global.WebSocket = FakeWebSocket;
 
 const Transport = require("./transport.js");
+assert.throws(() => new Transport({ url: "ws://bridge.example/game" }).connect({ username: "tester", password: "secret" }), /WSS/);
+assert.throws(() => new Transport({ url: "wss://bridge.example/other" }).connect({ username: "tester", password: "secret" }), /\\/game/);
 const client = new Transport({ url: "wss://bridge.example/game" });
 const states = [];
 client.addEventListener("state", e => states.push(e.detail.state));
@@ -26,6 +28,7 @@ assert.equal(initial.command, P.CMD.GET_SESSION_ID);
 ws.receive(P.frame(P.CMD.GET_SESSION_ID, [1, 0x35]));
 assert.equal(client.state, "waiting-login");
 assert.equal(ws.sent.length, 3);
+assert.equal(client.credentials, null, "credentials must be cleared after login frame is sent");
 
 const serverReader = new P.Codec();
 serverReader.setKey([0x35]);
