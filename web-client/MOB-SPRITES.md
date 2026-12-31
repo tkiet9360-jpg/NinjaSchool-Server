@@ -8,7 +8,7 @@ The browser does not reuse NPC character sprite folders for monsters. The origin
 - Server response: command `REQUEST_NPCTEMPLATE` (`-108`), with:
   1. signed 16-bit template ID
   2. signed byte fly type
-  3. unsigned-byte image count, then each image as a signed 32-bit length plus raw image bytes
+  3. unsigned-byte image count, then each image as a signed 32-bit length plus raw image bytes (templates 98 and 99 are a verified exception: the original client reads one blob and reuses it for three frame slots)
   4. boolean indicating optional boss move/attack sequences
   5. optional movement sequence and attack sequences
   6. signed 32-bit metadata-presence/length value; when positive, atlas rectangles and animation frames follow
