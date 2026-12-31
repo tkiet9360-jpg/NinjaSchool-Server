@@ -16,6 +16,13 @@ assert.deepEqual(require("./map-renderer.js").assetScales(1), [1, 4, 3, 2]);
 assert.deepEqual(require("./map-renderer.js").assetScales(2), [3, 4, 2, 1]);
 assert.deepEqual(require("./map-renderer.js").assetScales(3), [4, 3, 2, 1]);
 assert.deepEqual(require("./map-renderer.js").assetScales(0), [1, 4, 3, 2]);
+const mobPlacement=require("./map-renderer.js").mobPlacement;
+assert.deepEqual(mobPlacement({x:100,y:200,dir:1},40,30),{x:80,y:170,flip:false});
+assert.deepEqual(mobPlacement({x:100,y:200,dir:-1},40,30),{x:80,y:170,flip:true});
+assert.deepEqual(mobPlacement({x:100,y:200},40,30),{x:80,y:170,flip:false});
+assert.equal(mobPlacement({x:100,y:200},0,30),null);
+assert.equal(mobPlacement({x:NaN,y:200},40,30),null);
+
 
 
 const state = { player:{x:0,y:0}, mainPlayerId:null, mainPlayerAppearance:null, players:new Map() };
