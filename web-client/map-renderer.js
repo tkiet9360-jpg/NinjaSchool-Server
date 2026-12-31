@@ -92,10 +92,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
     if(!Number.isInteger(templateId)||templateId<0||templateId>255)return null;
     if(world.npcImages.has(templateId))return world.npcImages.get(templateId);
     const image=new Image();
+    const scales=ninjaSchoolAssetScales(window.devicePixelRatio||1);
+    let index=0;
+    const loadNext=()=>{
+      if(index>=scales.length){world.npcImages.set(templateId,null);draw();return;}
+      const scale=scales[index++];
+      image.src="../data/npcX"+scale+"/"+templateId+"/1.png";
+    };
     image.onload=()=>draw();
-    image.onerror=()=>{world.npcImages.set(templateId,null);};
-    image.src="../data/npcX1/"+templateId+"/1.png";
+    image.onerror=loadNext;
     world.npcImages.set(templateId,image);
+    loadNext();
     return image;
   }
   function draw() {
