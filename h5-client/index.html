@@ -5,6 +5,21 @@
 <meta name="theme-color" content="#101827"><title>Ninja School Online H5</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}#game{display:block;width:100vw;height:100dvh;background:linear-gradient(#8fd3ef 0 58%,#76bd69 58% 100%)}#hud{position:fixed;inset:env(safe-area-inset-top) 10px auto 10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{background:#142238d9;border:1px solid #ffffff30;border-radius:12px;padding:8px 11px;font-size:12px}.controls{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.pad,.actions{display:flex;gap:9px;pointer-events:auto}.ctl{width:58px;height:58px;border-radius:18px;border:1px solid #ffffff55;background:#172b48d9;color:white;font-size:22px;font-weight:700;touch-action:none;user-select:none}.ctl:active{background:#3975a8}.actions .ctl{width:64px;height:64px;border-radius:50%;font-size:13px}.topbar{position:fixed;top:calc(46px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:7px;pointer-events:auto}.topbar input{min-width:0;flex:1;background:#142238e8;border:1px solid #ffffff35;border-radius:9px;padding:9px;color:white}.topbar button{background:#235b78;border:0;color:white;border-radius:9px;padding:0 12px;font-weight:700}.testbar{position:fixed;top:calc(91px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:6px;z-index:3}.testbar input{min-width:0;width:25%;flex:1;background:#142238e8;border:1px solid #ffffff35;border-radius:9px;padding:8px;color:white}.testbar button{background:#24734f;border:0;color:white;border-radius:9px;padding:0 10px;font-weight:700}#notice{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#142238e8;padding:12px 16px;border-radius:12px;text-align:center;max-width:85%;font-size:13px}@media(orientation:portrait){#notice:after{content:" • Xoay ngang iPhone để chơi";color:#ffd36b}} 
+
+.menu-screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#10223bdc,#10223bf2),radial-gradient(ellipse at 50% 30%,#4e9db5,#101827 72%);backdrop-filter:blur(5px)}
+.menu-card{width:min(520px,94vw);padding:clamp(20px,5vw,34px);border:1px solid #e8c87988;border-radius:22px;background:linear-gradient(145deg,#182e49f5,#0c192bf5);box-shadow:0 22px 70px #0009;text-align:center}
+.menu-kicker{color:#f4d58b;font-size:11px;letter-spacing:4px;font-weight:800}
+.menu-title{margin:8px 0 2px;font-size:clamp(30px,8vw,48px);line-height:1.08;font-weight:950;letter-spacing:1px;color:#fff0c2;text-shadow:0 3px 0 #7b432b,0 8px 28px #0009}
+.menu-sub{color:#c4d6e8;font-size:13px;margin:8px 0 20px}
+.menu-actions{display:grid;gap:10px;max-width:320px;margin:0 auto}
+.menu-btn{min-height:48px;border:1px solid #f2d18b;border-radius:12px;background:linear-gradient(180deg,#d9a64f,#95602b);color:#201509;font-weight:900;font-size:15px;box-shadow:inset 0 1px #fff8}
+.menu-btn.secondary{background:#203d5b;color:#f5e6c2;border-color:#7594ad}
+.menu-foot{margin-top:17px;color:#8da6bd;font-size:11px}
+.menu-guide{display:none;margin:14px auto 0;max-width:340px;padding:12px;border-radius:12px;background:#071322;color:#dce9f5;font-size:12px;line-height:1.6;text-align:left}
+body.playing .menu-screen{display:none}
+body:not(.playing) .topbar,body:not(.playing) .testbar,body:not(.playing) .controls{display:none}
+body.playing .topbar,body.playing .testbar{display:flex}
+body.playing .controls{display:flex}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -13,6 +28,21 @@
 <div class="controls"><div class="pad"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="actions"><button class="ctl" data-key="jump">NHẢY</button><button class="ctl" data-key="attack">ĐÁNH</button></div></div>
 <div class="testbar"><input id="roomCode" placeholder="Mã phòng (VD: TEST01)" maxlength="16"><input id="playerName" placeholder="Tên ninja" maxlength="18"><button id="joinTest">Vào phòng 2 người</button></div>
 <div id="notice">Bản client H5 thử nghiệm đã tải.<br>Điều khiển cảm ứng • Chưa kết nối máy chủ thật.</div>
+
+<div class="menu-screen" id="mainMenu">
+  <div class="menu-card">
+    <div class="menu-kicker">THẾ GIỚI NHẪN GIẢ</div>
+    <div class="menu-title">NINJA SCHOOL</div>
+    <div class="menu-sub">H5 ONLINE • PHIÊN BẢN THỬ NGHIỆM</div>
+    <div class="menu-actions">
+      <button class="menu-btn" id="startGame">⚔ VÀO GAME</button>
+      <button class="menu-btn secondary" id="startDuo">👥 CHƠI CÙNG BẠN</button>
+      <button class="menu-btn secondary" id="showGuide">❔ HƯỚNG DẪN</button>
+    </div>
+    <div class="menu-guide" id="menuGuide">• Dùng ◀ ▶ để di chuyển.<br>• NHẢY để vượt chướng ngại.<br>• ĐÁNH để thử đòn tấn công.<br>• Muốn thử 2 người: nhập cùng mã phòng và tên ninja trên cả hai thiết bị, rồi bấm “Vào phòng 2 người”.<br><br>Lưu ý: chế độ online hiện chỉ là phòng thử nghiệm, chưa kết nối máy chủ Java chính thức.</div>
+    <div class="menu-foot">TỐI ƯU MÀN HÌNH NGANG • IPHONE / SAFARI</div>
+  </div>
+</div>
 <script src="./protocol.js"></script>
 <script>
 (()=>{const serverInput=document.getElementById('server');if(location.protocol==='https:'&&!serverInput.value)serverInput.value='wss://'+location.host;const c=document.getElementById('game'),x=c.getContext('2d'),notice=document.getElementById('notice'),state=document.getElementById('state');let w=0,h=0,ground=0,player={x:100,y:0,vy:0,face:1},keys={left:false,right:false,jump:false,attack:false},sock=null,world=0,testSock=null,testId=null,remotePlayers=[],lastNetSend=0;
@@ -27,6 +57,10 @@ function loop(){if(keys.left){player.x-=3;player.face=-1;world-=3}if(keys.right)
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off))});
 document.getElementById('joinTest').onclick=()=>{const base=document.getElementById('server').value.trim().replace(/\/$/,'');const room=document.getElementById('roomCode').value.trim();const name=document.getElementById('playerName').value.trim()||'Ninja';if(!base||!/^wss?:\/\//i.test(base)){notice.textContent='Nhập địa chỉ WebSocket của gateway trước (wss://...).';return}if(!room){notice.textContent='Nhập mã phòng để hai người vào cùng một phòng.';return}try{const url=base.replace(/\/ws$/,'').replace(/\/test$/,'')+'/test';testSock=new WebSocket(url);state.textContent='Đang vào phòng thử…';testSock.onopen=()=>testSock.send(JSON.stringify({type:'join',room,name}));testSock.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='joined'){testId=m.id;const self=m.players.find(p=>p.id===testId);if(self){player.x=self.x*w;player.face=self.face}remotePlayers=m.players.filter(p=>p.id!==testId);state.textContent='Phòng '+m.room+' • '+m.players.length+'/2 người';notice.textContent=m.players.length===1?'Đã vào phòng. Mở link trên thiết bị thứ hai, nhập cùng mã phòng để vào chơi cùng.':'Đã có 2 ninja! Hai người có thể di chuyển cùng nhau.'}else if(m.type==='players'){remotePlayers=m.players.filter(p=>p.id!==testId);state.textContent='Đang chơi • '+(remotePlayers.length+1)+'/2 người'}else if(m.type==='move'){const p=m.player;if(p.id!==testId){const i=remotePlayers.findIndex(v=>v.id===p.id);if(i<0)remotePlayers.push(p);else remotePlayers[i]=p}}else if(m.type==='error'){notice.textContent=m.message}}catch{}};testSock.onerror=()=>{state.textContent='Lỗi phòng thử';notice.textContent='Không kết nối được máy chủ phòng thử.'};testSock.onclose=()=>{testId=null;remotePlayers=[];state.textContent='Đã rời phòng thử'}}catch{notice.textContent='Địa chỉ WebSocket không hợp lệ.'}};
 document.getElementById('connect').onclick=()=>{const url=document.getElementById('server').value.trim();if(!url){notice.textContent='Nhập địa chỉ WebSocket bảo mật (wss://) sau khi gateway được triển khai.';return}try{sock=new WebSocket(url);sock.binaryType='arraybuffer';state.textContent='Đang kết nối…';sock.onopen=()=>{state.textContent='WebSocket đã mở';notice.textContent='Đang chờ gateway nối TCP tới game server.'};sock.onmessage=e=>{if(typeof e.data==='string'){try{const m=JSON.parse(e.data);if(m.type==='transport-ready'){state.textContent='Đã nối TCP • xin session key';sock.send(NinjaSchoolProtocol.requestSessionKey())}else if(m.type==='gateway-error'){state.textContent='Gateway báo lỗi';notice.textContent=m.message||'Lỗi gateway'}}catch(err){notice.textContent='Lỗi giao thức: '+err.message}}else{try{const frames=NinjaSchoolProtocol.readFrames(new Uint8Array(e.data));for(const f of frames){if(f.sessionKeyReceived){state.textContent='Đã nhận session key';notice.textContent='Bắt tay mã hóa cơ bản thành công. Chưa gửi đăng nhập.'}else{state.textContent='Nhận gói game: '+f.command}}}catch(err){state.textContent='Lỗi giải mã gói';notice.textContent=err.message}}};sock.onerror=()=>{state.textContent='Lỗi kết nối'};sock.onclose=()=>{state.textContent='Đã ngắt kết nối'}}catch{notice.textContent='Địa chỉ WebSocket không hợp lệ.'}};
+
+document.getElementById('startGame').onclick=()=>{document.body.classList.add('playing');notice.textContent='Đã vào game thử nghiệm. Dùng các nút cảm ứng để di chuyển.'};
+document.getElementById('startDuo').onclick=()=>{document.body.classList.add('playing');notice.textContent='Nhập cùng mã phòng trên hai thiết bị rồi bấm “Vào phòng 2 người”.';document.getElementById('roomCode').focus()};
+document.getElementById('showGuide').onclick=()=>{const g=document.getElementById('menuGuide');g.style.display=g.style.display==='block'?'none':'block'};
 draw();loop();setTimeout(()=>{notice.style.opacity='.0';setTimeout(()=>notice.remove(),700)},6500);
 })();
 </script></body></html>
