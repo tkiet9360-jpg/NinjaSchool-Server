@@ -120,3 +120,17 @@ const selectedSkill = skillReader.push(skillClient.socket.last)[0];
 assert.equal(selectedSkill.command, P.CMD.SKILL_SELECT);
 assert.equal(new DataView(selectedSkill.payload.buffer).getInt16(0), 123);
 assert.throws(() => skillClient.selectSkill(40000), /signed 16-bit/);
+
+const combatClient = new Transport({ url: "wss://bridge.example/game" });
+combatClient.socket = { readyState: FakeWebSocket.OPEN, send(data) { this.last = Uint8Array.from(data); } };
+combatClient.codec.setKey([0x2a]);
+combatClient.attackNpc([1, 3]);
+const combatReader = new P.Codec(); combatReader.setKey([0x2a]);
+let combatPacket = combatReader.push(combatClient.socket.last)[0];
+assert.equal(combatPacket.command, P.CMD.PLAYER_ATTACK_NPC);
+assert.deepEqual(Array.from(combatPacket.payload), [1, 3]);
+combatClient.attackPlayer([99]);
+const playerCombatReader = new P.Codec(); playerCombatReader.setKey([0x2a]);
+combatPacket = playerCombatReader.push(combatClient.socket.last)[0];
+assert.equal(combatPacket.command, P.CMD.PLAYER_ATTACK_PLAYER);
+assert.equal(new DataView(combatPacket.payload.buffer).getInt32(0), 99);
