@@ -235,7 +235,7 @@
     for(let i=0;i<mobCount;i++) map.mobs.push({
       disabled:r.bool(),dontMove:r.bool(),onFire:r.bool(),frozen:r.bool(),winded:r.bool(),
       templateId:r.u8(),system:r.u8(),hp:r.i32(),level:r.u8(),maxHp:r.i32(),
-      x:r.i16(),y:r.i16(),status:r.u8(),bossLevel:r.u8(),isBoss:r.bool()
+      x:r.i16(),y:r.i16(),dir:1,status:r.u8(),bossLevel:r.u8(),isBoss:r.bool()
     });
     const dummyCount=r.u8(); map.dummies=[];
     for(let i=0;i<dummyCount;i++) map.dummies.push({name:r.utf(),x:r.i16(),y:r.i16()});
