@@ -4,7 +4,7 @@ The browser does not reuse NPC character sprite folders for monsters. The origin
 
 ## Request and response
 
-- Client request: `NOT_MAP` envelope (`-28`) with subcommand `REQUEST_NPCTEMPLATE` (`-107`) and one unsigned-byte template ID.
+- Client request: `NOT_MAP` envelope (`-28`) with subcommand `REQUEST_MOB_TEMPLATE` (`-108`) and one unsigned-byte template ID.
 - Server response: command `REQUEST_NPCTEMPLATE` (`-108`), with:
   1. signed 16-bit template ID
   2. signed byte fly type
