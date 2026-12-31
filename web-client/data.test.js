@@ -91,7 +91,7 @@ const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).sho
  .byte(1).short(9).short(10).short(11).short(12)
  .utf("Làng Tre - Khu 4").byte(2).byte(3).byte(4).bytes();
 const mi=D.parseMapInfo(mapInfo);
-assert.equal(mi.name,"Làng Tre");assert.equal(mi.mobs[0].maxHp,1000);
+assert.equal(mi.name,"Làng Tre");assert.equal(mi.mobs[0].maxHp,1000);assert.equal(mi.mobs[0].dir,1);
 assert.equal(mi.npcs[0].templateId,5);assert.equal(mi.items[0].templateId,10);
 assert.deepEqual(mi.standIndexes,[3,4]);assert.equal(mi.trailingBytes,0);
 
