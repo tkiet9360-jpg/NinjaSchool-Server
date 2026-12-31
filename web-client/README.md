@@ -1,36 +1,49 @@
-# Ninja School H5 client (prototype)
+# Ninja School H5 client (experimental)
 
-This is an early browser-playable canvas prototype intended for mobile Safari in landscape orientation.
+This branch contains an experimental browser client and a protocol adapter for the Java server. It is **not yet a complete or verified playable H5 game**.
 
-## Run
-Open `index.html` from a static web host. Controls: hold ◀ / ▶ to move, NHẢY to jump, ĐÁNH to test the attack pose. Keyboard arrows, Space, Z/X also work.
+## Open the client
 
-## Current status
-- Canvas scene and touch controls are implemented.
-- This is not yet the original Ninja School client and does not connect to the Java game server.
-- Multiplayer, login, maps, inventory, skills, NPCs, original sprites and server protocol integration are not implemented yet.
+Serve the repository's `web-client/` directory from a static HTTPS host, then open its `index.html` in a modern browser. On iPhone, rotate to landscape. The canvas has touch controls and keyboard controls for local demonstration.
 
-## Server integration notes
-The Java server currently accepts player gameplay over a raw TCP socket (default port 14444), not browser WebSocket. The admin socket (default 19999) is not the player protocol. A WebSocket gateway or a server transport adaptation is required before a browser client can connect. The existing packet framing, encryption handshake, login flow and command handlers must be ported and tested before enabling real accounts.
+The connect panel requires a separately deployed WSS bridge URL, a running Java game server reachable by that bridge, and a valid game account. No public server endpoint is configured in this repository.
 
-## New transport work
-A binary WebSocket-to-TCP bridge skeleton is now in [`websocket-bridge/`](../tree/h5-client/websocket-bridge). Verified protocol notes are in [`docs/h5-protocol-porting.md`](../blob/h5-client/docs/h5-protocol-porting.md). The bridge is not deployed and the browser client does not yet send the game's login sequence.
+## Implemented in this branch
 
-## Protocol port progress
-- Added `protocol.js`: Java-compatible modified UTF-8 fields, standard packet framing, nested NOT_LOGIN packet helper, and rolling XOR codec.
-- Added `protocol.test.js` with regression checks for framing, modified UTF-8, encryption, and fragmented WebSocket chunks. Run with Node.js: `node protocol.test.js`.
-- Confirmed from the Java source: the first request is GET_SESSION_ID; the server returns a one-byte session key in an unencrypted GET_SESSION_ID response. Subsequent packets use the rolling XOR key. CLIENT_INFO and LOGIN are subcommands inside NOT_LOGIN (-29).
-- Confirmed CLIENT_INFO field order: clientType byte, typeHD byte, GPRS boolean, width int, height int, qwerty boolean, touch boolean, deviceName UTF, versionIp byte, versionIphone int, language byte, provider int, agentCode UTF.
-- LOGIN begins with username UTF, password UTF, and version UTF, followed by optional IMEI UTF, package-name UTF, client-number UTF, and server-id byte.
-- Important limitation: the server's large-packet reader has a special legacy branch that does not straightforwardly match the writer's 4-byte large-length format. Large packet support is intentionally not claimed as complete.
-- The codec is loaded by the page but is not yet wired to a live login UI or server endpoint. No live server connection has been made or tested.
+- Canvas prototype with mobile touch controls and keyboard input.
+- Browser-side packet framing, modified UTF-8 fields, session-key XOR codec, and size checks.
+- WSS transport that starts the session-key handshake, sends CLIENT_INFO and LOGIN, and handles selected server packet types.
+- Character-list packet decoder and request builders for character selection/creation.
+- Decoders for selected data, map, item, skill, map-info, and player-load packet layouts.
+- Experimental map renderer that reads original binary map files and shows diagnostic tile cells plus server entities. It does not yet draw the authentic tile artwork or original animated character sprites.
+- Unit tests for protocol framing, data decoders, and the browser transport handshake.
 
-## Browser transport progress
-- Added `transport.js`, a browser WebSocket transport that requests the session key, applies the rolling XOR codec, sends CLIENT_INFO and LOGIN, and surfaces server packets/messages to the page.
-- It expects a separately deployed **WSS** bridge URL. No bridge URL is bundled, and the transport has not been tested against a running game server.
-- The first server response after login is `UPDATE_VERSION`, containing version and appearance-part data. The client currently reports this packet but does not parse it or finish the client-ready/update-data sequence.
-- Character protocol details verified from the Java handlers: SELECT_PLAYER carries a Java UTF character name; CREATE_PLAYER carries UTF name, gender byte, and head-id byte. Character list response is SELECT_PLAYER with count then gender/name/class/level and four part IDs per character.
-- Do not use a real account until the bridge is secured and the protocol has been tested end-to-end. The bridge must not be exposed as an unauthenticated public TCP proxy.
+## Not implemented or not verified
 
-- The browser transport now recognizes the server's `NOT_MAP` envelope and its `UPDATE_VERSION` / `SELECT_PLAYER` subcommands. Character-list decoding is implemented for the verified server response layout. `CLIENT_OK` is also wrapped inside `NOT_MAP`, matching the Java dispatcher.
-- The client still does not decode the large version/data/map/item/skill payloads or render the real character/map assets. Do not treat the prototype as a playable complete client yet.
+- No live Java server or WSS bridge is deployed by this repository.
+- No end-to-end account login or character creation/selection has been tested against a running server.
+- The full original client presentation, authentic terrain/tile atlas rendering, character/NPC/mob animation, inventory/skills UI, chat, combat/skill actions, quests, shops, and complete multiplayer experience are not finished.
+- Some server packet layouts are only partially decoded and must be verified with real server captures before relying on them.
+- The local demo movement/attack controls are not proof that real server-side movement or combat works.
+
+## Bridge and server
+
+The Java game server accepts the player protocol over raw TCP (default port `14444`). Browsers cannot connect to that TCP socket directly, so this client requires the Node.js binary WebSocket-to-TCP bridge in `websocket-bridge/`.
+
+The bridge must be able to reach the Java server over a private network. Keep the Java TCP port private, terminate TLS for WSS, configure the exact H5 origin, and add suitable authentication/rate limiting before public use. The bridge's `/health` endpoint checks only that the bridge process is alive; it does not test Java server connectivity.
+
+## Tests
+
+From the repository root, with Node.js 20 or later:
+
+```sh
+node web-client/protocol.test.js
+node web-client/data.test.js
+node web-client/transport.test.js
+```
+
+GitHub Actions runs these unit tests on pushes to `h5-client`. A green test run validates only the tested code paths; it does not mean that a live server, login, or full gameplay is working.
+
+## Safety
+
+Do not enter a valuable or reused password into an unverified bridge. Use a test account until TLS, bridge access controls, the Java server, and end-to-end protocol behavior have been checked.
