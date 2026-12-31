@@ -28,6 +28,16 @@ const leftPose=S.resolveStandingPose(parts,{weaponPart:0,legPart:1,headPart:1,bo
 assert.deepEqual(leftPose.map(p=>p.xOffset),[13,6,10,15]);
 assert.ok(leftPose.every(p=>p.flipX));
 assert.equal(S.resolveStandingPose(parts,{weaponPart:-1,legPart:-1,headPart:-1,bodyPart:-1}).length,0);
+assert.equal(S.CHAR_INFO.length,30);
+const walkPose=S.resolvePlayerPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},2,true);
+assert.deepEqual(walkPose.map(p=>p.slot),["weapon","leg","head","body"]);
+assert.deepEqual(walkPose.map(p=>[p.imageId,p.xOffset,p.yOffset]),[
+  [30,-16,-45],[52,-8,-9],[51,-9,-34],[31,-12,-13]
+]);
+assert.deepEqual(
+  S.resolvePlayerPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},2,false).map(p=>p.xOffset),
+  [16,8,9,12]
+);
 assert.deepEqual(parts[1].frames[7],{imageId:57,dx:7,dy:-7});
 assert.throws(()=>S.parseNinjaPartTable(Uint8Array.from([0,1,9])),/loại bộ phận/);
 assert.throws(()=>S.parseNinjaPartTable(Uint8Array.from([0,1,0,0])),/cắt/);
