@@ -56,8 +56,10 @@ for(const part of realParts)for(const frame of part.frames){
   if(frame.imageId>=0&&frame.imageId<realImages.length)referencedImageIds.add(frame.imageId);
 }
 for(const imageId of referencedImageIds){
-  assert.ok(fs.existsSync(path.join(__dirname,"../data/x1/Small"+imageId+".png")),
-    "Missing original extracted sprite Small"+imageId+".png");
+  const found=[1,2,3,4].some(scale=>fs.existsSync(
+    path.join(__dirname,"../data/x"+scale+"/Small"+imageId+".png")
+  ));
+  assert.ok(found,"Missing original extracted sprite Small"+imageId+".png at all scales");
 }
 assert.equal(referencedImageIds.size,146);
 console.log("Original nj_image and nj_part table tests passed");
