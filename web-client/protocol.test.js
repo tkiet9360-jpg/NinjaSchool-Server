@@ -18,7 +18,7 @@ const outbound = client.encode(P.CMD.NOT_LOGIN, [P.CMD.LOGIN, ...P.writeUTF("pla
 const messages = server.push(outbound);
 assert.equal(messages.length, 1);
 assert.equal(messages[0].command, P.CMD.NOT_LOGIN);
-assert.equal(messages[0].payload[0], P.CMD.LOGIN);
+assert.equal(messages[0].payload[0], P.CMD.LOGIN & 255);
 assert.equal(P.readUTF(messages[0].payload, 1).value, "player");
 
 // Fragmented WebSocket chunks must not consume the rolling XOR cursor early.
@@ -28,7 +28,7 @@ const wire = c2.encode(P.CMD.NOT_LOGIN, [P.CMD.CLIENT_INFO, 1, 2, 3]);
 assert.equal(s2.push(wire.slice(0, 2)).length, 0);
 const result = s2.push(wire.slice(2));
 assert.equal(result.length, 1);
-assert.equal(result[0].payload[0], P.CMD.CLIENT_INFO);
+assert.equal(result[0].payload[0], P.CMD.CLIENT_INFO & 255);
 
 const ci = P.buildClientInfo({ width: 390, height: 844 });
 const login = P.buildLogin("tester", "abc123");
@@ -36,8 +36,8 @@ const outer = new P.Codec();
 const ciMessage = outer.push(ci)[0];
 const loginMessage = outer.push(login)[0];
 assert.equal(ciMessage.command, P.CMD.NOT_LOGIN);
-assert.equal(ciMessage.payload[0], P.CMD.CLIENT_INFO);
-assert.equal(loginMessage.payload[0], P.CMD.LOGIN);
+assert.equal(ciMessage.payload[0], P.CMD.CLIENT_INFO & 255);
+assert.equal(loginMessage.payload[0], P.CMD.LOGIN & 255);
 assert.equal(P.readUTF(loginMessage.payload, 1).value, "tester");
 
 
@@ -55,6 +55,6 @@ const readyServer = new P.Codec();
 readyServer.setKey([0x22]);
 const readyDecoded = readyServer.push(readyPacket)[0];
 assert.equal(readyDecoded.command, P.CMD.NOT_MAP);
-assert.equal(readyDecoded.payload[0], P.CMD.CLIENT_OK);
+assert.equal(readyDecoded.payload[0], P.CMD.CLIENT_OK & 255);
 
 console.log("protocol tests passed");
