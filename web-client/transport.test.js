@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const P = require("./protocol.js");
+require("./data.js"); // Match the browser script order so packet decoders are registered.
 
 class FakeWebSocket {
   static OPEN = 1;
