@@ -33,7 +33,7 @@ const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).sho
  .byte(1).bool(false).bool(true).bool(false).bool(false).bool(true)
  .byte(8).byte(2).int(900).byte(12).int(1000).short(300).short(400).byte(1).byte(0).bool(false)
  .byte(1).utf("Hình nộm").short(500).short(600)
- .byte(1).byte(2).short(700).short(800)
+ .byte(1).byte(2).short(700).short(800).byte(5)
  .byte(1).short(9).short(10).short(11).short(12)
  .utf("Làng Tre - Khu 4").byte(2).byte(3).byte(4).bytes();
 const mi=D.parseMapInfo(mapInfo);
