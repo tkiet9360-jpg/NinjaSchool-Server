@@ -42,3 +42,13 @@ Do not render guessed sprite crops from these tables. Keep the current diagnosti
 - `src/com/tgame/ninja/real/Player.java`: `sendUpdateInfoMe2Char()`, `playerLoadAll()`, and `getPartBody(int indexUI)`.
 - `web-client/data.js`: `parsePlayerAppearance()`.
 - `src/com/tgame/ninja/server/ServerController.java`: raw `dataImage` and `dataPart` blobs are sent as part of update-data; the server does not decode those tables.
+
+## Binary table formats (now decoded)
+
+The original J2ME-derived client source in `Phong940253/ninja-school-unity-decompile` confirms the record layouts used by the server's raw tables:
+
+- `nj_image`: big-endian signed 16-bit record count, then for each image: unsigned 8-bit atlas index and four big-endian signed 16-bit values `x, y, width, height`.
+- `nj_part`: big-endian signed 16-bit part count, then for each part: signed 8-bit type followed by per-frame records `imageId (signed 16-bit), dx (signed 8-bit), dy (signed 8-bit)`.
+- Part type frame counts are `0 → 8`, `1 → 18`, `2 → 10`, `3 → 2`.
+
+The client now parses both tables in `web-client/sprite-data.js`, validates truncation/trailing bytes, retains the decoded tables as `window.NinjaSchoolSpriteTables`, and runs synthetic decoder tests in CI. This confirms table structure, but full player rendering still needs the original `CharInfo` animation/frame offsets and exact layer order integrated and tested against the live asset set.
