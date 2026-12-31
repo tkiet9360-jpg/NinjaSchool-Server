@@ -1,0 +1,65 @@
+services:
+  database:
+    build:
+      context: .
+      dockerfile: docker/mysql/Dockerfile
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+    volumes:
+      - ninja_db:/var/lib/mysql
+      - ./ninja.sql:/docker-entrypoint-initdb.d/10-ninja.sql:ro
+      - ./tgame.sql:/docker-entrypoint-initdb.d/20-tgame.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p\"$$MARIADB_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    networks: [ninja-private]
+
+  ninja-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SERVER_PASSWORD: ${SERVER_PASSWORD:?Set SERVER_PASSWORD in .env}
+      DATABASE_HOST: database:3306
+      DATABASE2_HOST: database:3306
+      DATABASE_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      DATABASE2_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      SERVER_PORT: "14444"
+      SERVER_WEB_PORT: "19999"
+    expose:
+      - "14444"
+      - "19999"
+    networks: [ninja-private]
+
+  websocket-bridge:
+    build:
+      context: ./websocket-bridge
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - ninja-server
+    environment:
+      PORT: "8080"
+      TCP_HOST: ninja-server
+      TCP_PORT: "14444"
+      ALLOWED_ORIGINS: ${H5_ORIGIN:?Set H5_ORIGIN in .env}
+      MAX_CONNECTIONS: "100"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [ninja-private]
+
+networks:
+  ninja-private:
+    driver: bridge
+
+volumes:
+  ninja_db:
