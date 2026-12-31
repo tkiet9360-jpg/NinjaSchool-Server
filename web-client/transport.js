@@ -72,6 +72,10 @@
       if (!this.socket || this.socket.readyState !== WebSocket.OPEN) throw new Error("WebSocket is not connected");
       this.socket.send(bytes);
     }
+    requestNpcTemplate(templateId) {
+      if (!Number.isInteger(templateId) || templateId < 0 || templateId > 255) throw new RangeError("Invalid mob template id");
+      this.send(this.codec.encode(P.CMD.NOT_MAP, [P.CMD.REQUEST_NPCTEMPLATE, templateId]));
+    }
     handlePacket(packet) {
       if (packet.command === P.CMD.GET_SESSION_ID && this.state === "waiting-session-key") {
         if (packet.payload.length < 2) throw new Error("Invalid session-key response");
@@ -132,6 +136,15 @@
           return;
         }
         this.emit("map-subcommand", { subCommand: sub, payload: packet.payload.slice(1) });
+        return;
+      }
+      if (packet.command === P.CMD.REQUEST_NPCTEMPLATE) {
+        try {
+          if (!root.NinjaSchoolData || !root.NinjaSchoolData.parseMobTemplate) throw new Error("Mob template decoder unavailable");
+          this.emit("mob-template", root.NinjaSchoolData.parseMobTemplate(packet.payload));
+        } catch (error) {
+          this.emit("error", { message: "Could not decode mob template: " + error.message });
+        }
         return;
       }
       if (packet.command === P.CMD.TELEPORT_TRAIN) {
