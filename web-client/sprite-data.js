@@ -45,32 +45,37 @@
     r.done();
     return parts;
   }
-  // Verified CharInfo[0] idle pose from the original client.
-  // Layer order follows the original character paint routine: weapon, leg, head, body.
-  const STANDING_POSE=[
-    {slot:"weapon",field:"weaponPart",frame:1,x:-9,y:45},
-    {slot:"leg",field:"legPart",frame:1,x:-7,y:7},
-    {slot:"head",field:"headPart",frame:0,x:-10,y:32},
-    {slot:"body",field:"bodyPart",frame:1,x:-11,y:15}
+  // Exact 30-pose table copied from Char.CharInfo in the original client.
+  // Each row contains [head, leg, body, weapon], each entry [partFrame, x, y].
+  const CHAR_INFO=[[[0,-10,32],[1,-7,7],[1,-11,15],[1,-9,45]],[[0,-10,33],[1,-7,7],[1,-11,16],[1,-9,46]],[[1,-10,33],[2,-10,11],[2,-9,16],[1,-12,49]],[[1,-10,32],[3,-11,9],[3,-11,16],[1,-13,47]],[[1,-10,34],[4,-9,9],[4,-8,16],[1,-12,47]],[[1,-10,34],[5,-11,11],[5,-10,17],[1,-13,49]],[[1,-10,33],[6,-9,9],[6,-8,16],[1,-12,47]],[[0,-9,36],[7,-5,15],[7,-10,21],[1,-8,49]],[[4,-13,26],[0,0,0],[0,0,0],[0,0,0]],[[5,-13,25],[0,0,0],[0,0,0],[0,0,0]],[[6,-12,26],[0,0,0],[0,0,0],[0,0,0]],[[7,-13,25],[0,0,0],[0,0,0],[0,0,0]],[[0,-9,35],[8,-4,13],[8,-14,27],[1,-9,49]],[[0,-9,31],[9,-11,8],[10,-10,17],[0,0,0]],[[2,-7,33],[9,-11,8],[11,-8,15],[0,0,0]],[[2,-8,32],[9,-11,8],[12,-8,14],[0,0,0]],[[2,-7,32],[9,-11,8],[13,-12,15],[0,0,0]],[[0,-11,31],[9,-11,8],[14,-15,18],[0,0,0]],[[2,-9,32],[9,-11,8],[15,-13,19],[0,0,0]],[[2,-9,31],[9,-11,8],[16,-7,22],[0,0,0]],[[2,-9,32],[9,-11,8],[17,-11,18],[0,0,0]],[[3,-12,34],[8,-4,13],[8,-15,25],[1,-10,46]],[[0,-9,32],[8,-4,9],[10,-10,18],[0,0,0]],[[2,-7,34],[8,-4,9],[11,-8,16],[0,0,0]],[[2,-8,33],[8,-4,9],[12,-8,15],[0,0,0]],[[2,-7,33],[8,-4,9],[13,-12,16],[0,0,0]],[[0,-11,32],[7,-5,9],[14,-15,19],[0,0,0]],[[2,-9,33],[7,-5,9],[15,-13,20],[0,0,0]],[[2,-9,32],[7,-5,9],[16,-7,23],[0,0,0]],[[2,-9,33],[7,-5,9],[17,-11,19],[0,0,0]]];
+  const POSE_LAYERS=[
+    {slot:"weapon",field:"weaponPart",index:3},
+    {slot:"leg",field:"legPart",index:1},
+    {slot:"head",field:"headPart",index:0},
+    {slot:"body",field:"bodyPart",index:2}
   ];
-  function resolveStandingPose(parts,appearance,facingRight=true){
+  function resolvePlayerPose(parts,appearance,poseIndex=0,facingRight=true){
     if(!Array.isArray(parts)||!appearance)return [];
+    const pose=CHAR_INFO[Number.isInteger(poseIndex)?Math.max(0,Math.min(29,poseIndex)):0];
     const layers=[];
-    for(const pose of STANDING_POSE){
-      const partId=appearance[pose.field];
+    for(const item of POSE_LAYERS){
+      const partId=appearance[item.field],[frame,x,y]=pose[item.index]||[0,0,0];
       if(!Number.isInteger(partId)||partId<0)continue;
-      const part=parts[partId],entry=part&&part.frames&&part.frames[pose.frame];
+      const part=parts[partId],entry=part&&part.frames&&part.frames[frame];
       if(!entry||!Number.isInteger(entry.imageId)||entry.imageId<0)continue;
       layers.push({
-        slot:pose.slot,imageId:entry.imageId,
-        xOffset:facingRight?pose.x+entry.dx:-pose.x-entry.dx,
-        yOffset:-pose.y+entry.dy,
+        slot:item.slot,imageId:entry.imageId,
+        xOffset:facingRight?x+entry.dx:-x-entry.dx,
+        yOffset:-y+entry.dy,
         flipX:!facingRight
       });
     }
     return layers;
   }
-  const api={parseNinjaImageTable,parseNinjaPartTable,resolveStandingPose,STANDING_POSE,PART_FRAME_COUNTS};
+  function resolveStandingPose(parts,appearance,facingRight=true){
+    return resolvePlayerPose(parts,appearance,0,facingRight);
+  }
+  const api={parseNinjaImageTable,parseNinjaPartTable,resolveStandingPose,resolvePlayerPose,CHAR_INFO,PART_FRAME_COUNTS};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   root.NinjaSchoolSpriteData=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
