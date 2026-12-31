@@ -24,3 +24,10 @@ A binary WebSocket-to-TCP bridge skeleton is now in [`websocket-bridge/`](../tre
 - LOGIN begins with username UTF, password UTF, and version UTF, followed by optional IMEI UTF, package-name UTF, client-number UTF, and server-id byte.
 - Important limitation: the server's large-packet reader has a special legacy branch that does not straightforwardly match the writer's 4-byte large-length format. Large packet support is intentionally not claimed as complete.
 - The codec is loaded by the page but is not yet wired to a live login UI or server endpoint. No live server connection has been made or tested.
+
+## Browser transport progress
+- Added `transport.js`, a browser WebSocket transport that requests the session key, applies the rolling XOR codec, sends CLIENT_INFO and LOGIN, and surfaces server packets/messages to the page.
+- It expects a separately deployed **WSS** bridge URL. No bridge URL is bundled, and the transport has not been tested against a running game server.
+- The first server response after login is `UPDATE_VERSION`, containing version and appearance-part data. The client currently reports this packet but does not parse it or finish the client-ready/update-data sequence.
+- Character protocol details verified from the Java handlers: SELECT_PLAYER carries a Java UTF character name; CREATE_PLAYER carries UTF name, gender byte, and head-id byte. Character list response is SELECT_PLAYER with count then gender/name/class/level and four part IDs per character.
+- Do not use a real account until the bridge is secured and the protocol has been tested end-to-end. The bridge must not be exposed as an unauthenticated public TCP proxy.
