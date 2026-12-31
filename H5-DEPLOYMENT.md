@@ -57,3 +57,23 @@ mysql -h <DB_HOST> -u <DB_USER> -p tgame < tgame.sql
 ```
 
 For the Java service, set `DATABASE_HOST=<DB_HOST>:3306` and `DATABASE2_HOST=<DB_HOST>:3306` if both schemas share one database server. The two database passwords remain separate required secrets. Confirm the expected seed account format and password hashing before handing out any account credentials.
+
+
+## Local full-stack container setup
+
+The repository now includes a Docker Compose stack for a **private/local test environment**:
+- `database`: MariaDB 10.11, initializes separate `ninja` and `tgame` databases and imports the checked-in SQL dumps on the first empty-volume startup.
+- `ninja-server`: builds the original Java 23 server and connects to MariaDB over the private Compose network.
+- `websocket-bridge`: forwards browser WSS/WebSocket traffic to the Java game socket on private port `14444`.
+
+Requirements: Docker Engine with the Compose plugin, and enough disk/RAM for the original assets and database.
+
+1. Copy `.env.example` to `.env`.
+2. Replace all three password placeholders with different long random values. Set `H5_ORIGIN` to the exact HTTPS origin serving `web-client` (no trailing slash).
+3. Start the stack with `docker compose up --build -d`.
+4. Inspect startup with `docker compose ps` and `docker compose logs -f database ninja-server websocket-bridge`.
+5. The bridge is bound to `127.0.0.1:8080` for local-only access. A production deployment must put it behind HTTPS/WSS termination and a suitable access-control/rate-limit layer; do not publish Java ports `14444`/`19999` or MySQL `3306` publicly.
+
+**Important:** MariaDB initialization scripts run only when the database volume is first created. To intentionally re-import the original dumps into a fresh test database, stop the stack and remove its `ninja_db` volume (this permanently deletes that volume's database data). Do not do this to a live/valuable database.
+
+The Compose stack is a reproducible deployment package, not a public game host. It has not been end-to-end tested with two browser clients yet. The H5 client remains experimental.
