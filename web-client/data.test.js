@@ -40,3 +40,11 @@ const mi=D.parseMapInfo(mapInfo);
 assert.equal(mi.name,"Làng Tre");assert.equal(mi.mobs[0].maxHp,1000);
 assert.equal(mi.npcs[0].templateId,2);assert.equal(mi.items[0].templateId,10);
 assert.deepEqual(mi.standIndexes,[3,4]);assert.equal(mi.trailingBytes,0);
+
+const playerLoad=w().int(123).utf("Clan Lá").byte(2).byte(4).byte(1).short(88).byte(9).utf("NinjaTest")
+ .byte(3).byte(1).int(5000).int(4200).int(3000).int(2500).long(987654321n).long(123456789n)
+ .short(100).short(200).byte(2).short(30).short(40).short(50).int(600).int(700).short(8)
+ .byte(2).short(11).short(12).int(1000).int(2000).int(300).byte(30).byte(99).bytes();
+const pl=D.parsePlayerLoad(playerLoad);
+assert.equal(pl.name,"NinjaTest");assert.equal(pl.clanType,2);assert.equal(pl.hp,4200);
+assert.deepEqual(pl.skillIds,[11,12]);assert.equal(pl.bagCapacity,30);assert.equal(pl.remaining.length,2);
