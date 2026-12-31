@@ -58,7 +58,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   const canvas = typeof document !== "undefined" ? document.getElementById("game") : null;
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const world = { map:null, grid:null, player:{x:0,y:0}, mainPlayerId:null, mainPlayerAppearance:null, client:null, lastSend:0, players:new Map(), npcImages:new Map(), animating:false, treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
+  const world = { map:null, grid:null, player:{x:0,y:0}, mainPlayerId:null, mainPlayerAppearance:null, client:null, lastSend:0, players:new Map(), npcImages:new Map(), mobTemplates:new Map(), animating:false, treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
@@ -124,6 +124,56 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       const entry = world.treeImages.get(item.id);
       if (entry && entry.img.complete && entry.img.naturalWidth > 0) ctx.drawImage(entry.img, item.x*TILE, item.y*TILE);
     }
+  }
+  function setMobTemplate(template) {
+    if(!template || !Number.isInteger(template.templateId))return false;
+    const entry={...template,images:[],loaded:0};
+    (template.images||[]).forEach(bytes=>{
+      const type=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71?"image/png":
+        bytes[0]===255&&bytes[1]===216?"image/jpeg":"";
+      const image=new Image();
+      image.onload=()=>{entry.loaded++;draw();};
+      image.onerror=()=>draw();
+      image.src=URL.createObjectURL(new Blob([bytes],type?{type}:undefined));
+      entry.images.push(image);
+    });
+    world.mobTemplates.set(template.templateId,entry);
+    draw();
+    return true;
+  }
+  function drawMobSprite(mob,index) {
+    const template=world.mobTemplates.get(mob.templateId);
+    if(!template||!template.images.length)return false;
+    if(mob.isBoss&&template.frames&&template.frames.length&&template.imageInfo&&template.imageInfo.length) {
+      const frameIndex=Math.floor(Date.now()/190)%template.frames.length;
+      const frame=template.frames[frameIndex],atlas=template.images[0];
+      if(!atlas||!atlas.complete||!atlas.naturalWidth)return false;
+      let drawn=0;
+      for(const part of frame) {
+        const info=template.imageInfo[part.imageInfoId];
+        if(!info||info.width<=0||info.height<=0)continue;
+        const sx=info.x,sy=info.y,sw=info.width,sh=info.height;
+        const flip=(part.flip===1) !== (index%3===0);
+        const dx=flip?mob.x-part.dx-sw:mob.x+part.dx;
+        const dy=mob.y+part.dy-1;
+        if(flip) {
+          ctx.save();ctx.translate(dx+sw,dy);ctx.scale(-1,1);
+          ctx.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh);ctx.restore();
+        } else ctx.drawImage(atlas,sx,sy,sw,sh,dx,dy,sw,sh);
+        drawn++;
+      }
+      return drawn>0;
+    }
+    const frameIndex=Math.floor(Date.now()/280)%template.images.length;
+    const image=template.images[frameIndex];
+    if(!image||!image.complete||!image.naturalWidth)return false;
+    const w=image.naturalWidth,h=image.naturalHeight;
+    const flip=index%3===0;
+    if(flip) {
+      ctx.save();ctx.translate(mob.x+w/2,mob.y-h);ctx.scale(-1,1);
+      ctx.drawImage(image,0,0,w,h);ctx.restore();
+    } else ctx.drawImage(image,mob.x-w/2,mob.y-h,w,h);
+    return true;
   }
   function setMap(info) {
     world.map=info;
