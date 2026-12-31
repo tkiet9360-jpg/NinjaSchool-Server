@@ -209,7 +209,7 @@
     selectCharacter(name) {
       this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildSelectPlayer(name).slice(3)));
     }
-    sendChatMap(message) {
+    selectSkill(skillId) {\n      if (!Number.isInteger(skillId) || skillId < -32768 || skillId > 32767) throw new RangeError("Skill ID must be a signed 16-bit integer");\n      this.send(this.codec.encode(P.CMD.SKILL_SELECT, P.buildSkillSelect(skillId).slice(3)));\n    }\n    sendChatMap(message) {
       const text = String(message || "").trim();
       if (!text) return;
       if (text.length > 50) throw new RangeError("Tin nhắn tối đa 50 ký tự theo giới hạn máy chủ");
