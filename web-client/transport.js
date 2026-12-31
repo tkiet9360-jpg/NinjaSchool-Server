@@ -17,6 +17,7 @@
       this.state = "idle";
       this.loginSent = false;
       this.clientOkSent = false;
+      this.initialDataRequested = false;
       this.closedByUser = false;
     }
     emit(type, detail) {
@@ -35,6 +36,7 @@
       this.codec = new P.Codec();
       this.loginSent = false;
       this.clientOkSent = false;
+      this.initialDataRequested = false;
       this.closedByUser = false;
       this.credentials = { username: String(credentials.username || ""), password: String(credentials.password || "") };
       this.clientOptions = clientOptions || {};
@@ -92,6 +94,7 @@
           this.clientOkSent = true;
           this.setState("waiting-character-list");
           this.emit("client-ok-sent", {});
+          this.requestInitialData();
         }
         return;
       }
@@ -127,6 +130,21 @@
         return;
       }
       this.emit("packet", { command: packet.command, payload: packet.payload, label: "SERVER_PACKET" });
+    }
+    requestInitialData() {
+      if (this.initialDataRequested) return;
+      if (!this.clientOkSent) throw new Error("CLIENT_OK has not been sent");
+      const requests = [
+        ["data", P.CMD.UPDATE_DATA],
+        ["map", P.CMD.UPDATE_MAP],
+        ["skill", P.CMD.UPDATE_SKILL],
+        ["item", P.CMD.UPDATE_ITEM]
+      ];
+      for (const [label, command] of requests) {
+        this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildNotMap(command, []).slice(3)));
+        this.emit("data-request-sent", { label, command });
+      }
+      this.initialDataRequested = true;
     }
     sendClientOk() {
       if (!this.loginSent) throw new Error("Login has not been sent");
