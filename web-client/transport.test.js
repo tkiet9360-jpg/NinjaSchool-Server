@@ -14,7 +14,7 @@ global.WebSocket = FakeWebSocket;
 
 const Transport = require("./transport.js");
 assert.throws(() => new Transport({ url: "ws://bridge.example/game" }).connect({ username: "tester", password: "secret" }), /WSS/);
-assert.throws(() => new Transport({ url: "wss://bridge.example/other" }).connect({ username: "tester", password: "secret" }), /\\/game/);
+assert.throws(() => new Transport({ url: "wss://bridge.example/other" }).connect({ username: "tester", password: "secret" }), /game/);
 const client = new Transport({ url: "wss://bridge.example/game" });
 const states = [];
 client.addEventListener("state", e => states.push(e.detail.state));
