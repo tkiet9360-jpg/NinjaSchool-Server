@@ -127,7 +127,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   }
   function setMobTemplate(template) {
     if(!template || !Number.isInteger(template.templateId))return false;
-    const entry={...template,images:[],loaded:0};
+    const mobType=window.NinjaSchoolMobTypes && window.NinjaSchoolMobTypes[template.templateId] ? window.NinjaSchoolMobTypes[template.templateId].type : 0;
+    const entry={...template,type:mobType,images:[],loaded:0};
     (template.images||[]).forEach(bytes=>{
       const type=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71?"image/png":
         bytes[0]===255&&bytes[1]===216?"image/jpeg":"";
@@ -153,7 +154,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
         const info=template.imageInfo[part.imageInfoId];
         if(!info||info.width<=0||info.height<=0)continue;
         const sx=info.x,sy=info.y,sw=info.width,sh=info.height;
-        const flip=(part.flip===1) !== (index%3===0);
+        const facesLeft=template.templateId>=236 ? !!(world.mainPlayerAppearance && world.mainPlayerAppearance.facingRight===false) : (template.type!==0 && index%3===0);
+        const flip=(part.flip===1) !== facesLeft;
         const dx=flip?mob.x-part.dx-sw:mob.x+part.dx;
         const dy=mob.y+part.dy-1;
         if(flip) {
@@ -168,7 +170,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     const image=template.images[frameIndex];
     if(!image||!image.complete||!image.naturalWidth)return false;
     const w=image.naturalWidth,h=image.naturalHeight;
-    const flip=index%3===0;
+    const flip=template.type!==0 && index%3===0;
     if(flip) {
       ctx.save();ctx.translate(mob.x+w/2,mob.y-h);ctx.scale(-1,1);
       ctx.drawImage(image,0,0,w,h);ctx.restore();
