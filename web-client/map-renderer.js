@@ -106,10 +106,20 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     }
   }
   function setMap(info) {
-    world.map=info; world.player={x:info.playerX||0,y:info.playerY||0};
+    world.map=info;
+    const spawn = world.mainPlayerAppearance;
+    world.player = spawn && Number.isFinite(spawn.x) && Number.isFinite(spawn.y)
+      ? { x:spawn.x, y:spawn.y }
+      : { x:info.playerX||0, y:info.playerY||0 };
     world.grid=null;
-    loadMap(info.mapId).then(grid=>{ if(world.map===info) world.grid=grid; })
-      .catch(err=>{world.grid=null; console.warn("[NinjaSchoolWorld]",err.message);});
+    draw();
+    loadMap(info.mapId).then(grid=>{
+      if(world.map===info){world.grid=grid;draw();}
+    }).catch(err=>{
+      if(world.map===info)world.grid=null;
+      console.warn("[NinjaSchoolWorld]",err.message);
+      draw();
+    });
   }
   function marker(x,y,color,label,r=7) {
     ctx.fillStyle="#101522";ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.fill();
