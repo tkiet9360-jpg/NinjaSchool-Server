@@ -21,27 +21,29 @@ function applyNinjaPlayerAppearance(state, player) {
   if (!state || !player || !Number.isFinite(player.playerId)) return false;
   if (player.isMainchar) {
     state.mainPlayerId = player.playerId;
-    state.mainPlayerAppearance = { facingRight:true, ...(state.mainPlayerAppearance || {}), ...player };
+    state.mainPlayerAppearance = { facingRight:true, movingUntil:0, ...(state.mainPlayerAppearance || {}), ...player };
     state.player = { x: player.x, y: player.y };
     return true;
   }
   const previous = state.players.get(player.playerId) || {};
-  state.players.set(player.playerId, { facingRight:true, ...previous, ...player });
+  state.players.set(player.playerId, { facingRight:true, movingUntil:0, ...previous, ...player });
   return true;
 }
 function applyNinjaPlayerMove(state, move) {
   if (!state || !move || !Number.isFinite(move.x) || !Number.isFinite(move.y)) return false;
   if (move.playerId === state.mainPlayerId) {
     const previous=state.player||{x:move.x,y:move.y};
+    const moved=move.x!==previous.x||move.y!==previous.y;
     const facingRight=move.x===previous.x?(state.mainPlayerAppearance?.facingRight!==false):move.x>previous.x;
     state.player = { x: move.x, y: move.y };
-    if (state.mainPlayerAppearance) state.mainPlayerAppearance = { ...state.mainPlayerAppearance, x: move.x, y: move.y, facingRight };
+    if (state.mainPlayerAppearance) state.mainPlayerAppearance = { ...state.mainPlayerAppearance, x: move.x, y: move.y, facingRight, movingUntil:moved?Date.now()+450:(state.mainPlayerAppearance.movingUntil||0) };
     return true;
   }
   const player = state.players.get(move.playerId);
   if (!player) return false;
+  const moved=move.x!==player.x||move.y!==player.y;
   const facingRight=move.x===player.x?(player.facingRight!==false):move.x>player.x;
-  Object.assign(player, { x: move.x, y: move.y, facingRight });
+  Object.assign(player, { x: move.x, y: move.y, facingRight, movingUntil:moved?Date.now()+450:(player.movingUntil||0) });
   return true;
 }
 if (typeof module !== "undefined" && module.exports) module.exports = {
@@ -163,10 +165,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     };
     world.npcImages.set(templateId,entry);loadFrame();return entry;
   }
-  function drawPlayerSprite(appearance,x,y){
+  function playerIsMoving(appearance){
+    return !!appearance && Number.isFinite(appearance.movingUntil) && appearance.movingUntil>Date.now();
+  }
+  function playerPoseIndex(appearance){
+    if(!playerIsMoving(appearance))return Math.floor(Date.now()/650)%2;
+    return 2+Math.floor(Date.now()/110)%5;
+  }
+  function drawPlayerSprite(appearance,x,y,poseIndex){
     const tables=window.NinjaSchoolSpriteTables,decoder=window.NinjaSchoolSpriteData;
     if(!tables||!decoder||!appearance)return false;
-    const layers=decoder.resolveStandingPose(tables.parts,appearance,appearance.facingRight!==false);
+    const layers=decoder.resolvePlayerPose(tables.parts,appearance,poseIndex,appearance.facingRight!==false);
     if(!layers.length)return false;
     let rendered=0;
     for(const layer of layers){
@@ -175,7 +184,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       if(!img||!img.complete||!img.naturalWidth)continue;
       const factor=img.__ninjaScale||1,w=img.naturalWidth/factor,h=img.naturalHeight/factor;
       if(layer.flipX){
-        ctx.save();ctx.translate(x+layer.xOffset+w,y+layer.yOffset);ctx.scale(-1,1);
+        // Original client uses the right-top anchor when mirrored.
+        ctx.save();ctx.translate(x+layer.xOffset,y+layer.yOffset);ctx.scale(-1,1);
         ctx.drawImage(img,0,0,w,h);ctx.restore();
       }else ctx.drawImage(img,x+layer.xOffset,y+layer.yOffset,w,h);
       rendered++;
@@ -196,7 +206,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   function draw() {
     if(!world.map) return false;
     const m=world.map, g=world.grid, W=canvas.width,H=canvas.height;
-    let hasAnimatedNpc=false;
+    let hasAnimatedNpc=false,hasAnimatedPlayer=false;
     ctx.fillStyle="#17232a";ctx.fillRect(0,0,W,H);
     if(g) {
       const mapW=g.width*TILE,mapH=g.height*TILE;
@@ -246,12 +256,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
       drawTreeLayer(world.treeLayers.middle);
       const mainAppearance=world.mainPlayerAppearance||{};
-      if(!drawPlayerSprite(mainAppearance,world.player.x,world.player.y))marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      const mainPose=playerPoseIndex(mainAppearance);
+      if(playerIsMoving(mainAppearance))hasAnimatedPlayer=true;
+      if(!drawPlayerSprite(mainAppearance,world.player.x,world.player.y,mainPose))marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
       drawPlayerLabel("Bạn",world.player.x,world.player.y);
       for (const player of world.players.values()) {
         if (player.isMainchar) continue;
         const label=player.name || ("P"+player.playerId);
-        if(!drawPlayerSprite(player,player.x,player.y))marker(player.x,player.y,"#8bd6ff",label,8);
+        const pose=playerPoseIndex(player);
+        if(playerIsMoving(player))hasAnimatedPlayer=true;
+        if(!drawPlayerSprite(player,player.x,player.y,pose))marker(player.x,player.y,"#8bd6ff",label,8);
         drawPlayerLabel(label,player.x,player.y);
         drawPlayerHp(player);
       }
@@ -265,7 +279,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     ctx.fillText((m.displayName||m.name||"Bản đồ")+" • Khu "+m.zoneId,W/2-130,28);
     ctx.font="12px system-ui";ctx.fillStyle="#d8e2ef";
     ctx.fillText("Bản đồ máy chủ • Q: "+(m.mobs||[]).length+" • NPC: "+(m.npcs||[]).length,W/2-130,48);
-    if(hasAnimatedNpc&&!world.animating){world.animating=true;requestAnimationFrame(()=>{world.animating=false;draw();});}
+    if((hasAnimatedNpc||hasAnimatedPlayer)&&!world.animating){world.animating=true;requestAnimationFrame(()=>{world.animating=false;draw();});}
     return true;
   }
   function move(dx,dy) {
@@ -275,6 +289,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     const maxY=world.grid?world.grid.height*TILE:32767;
     world.player.x=Math.max(0,Math.min(maxX,world.player.x+dx*speed));
     world.player.y=Math.max(0,Math.min(maxY,world.player.y+dy*speed));
+    if(world.mainPlayerAppearance){
+      world.mainPlayerAppearance={...world.mainPlayerAppearance,
+        facingRight:dx===0?(world.mainPlayerAppearance.facingRight!==false):dx>0,
+        movingUntil:Date.now()+450};
+    }
+    draw();
     const now=Date.now();
     if(world.client && now-world.lastSend>90) {
       try { world.client.moveTo(Math.round(world.player.x),Math.round(world.player.y)); world.lastSend=now; } catch(e) {}
