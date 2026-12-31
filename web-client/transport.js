@@ -151,7 +151,7 @@
         this.emit("teleport", detail);
         return;
       }
-      if (packet.command === P.CMD.PLAYER_MOVE) {
+      if (packet.command === P.CMD.CHAT_MAP) {\n        try { this.emit("chat", P.parseChatMap(packet.payload)); }\n        catch (error) { this.emit("error", { message: "Could not decode chat message: " + error.message }); }\n        return;\n      }\n      if (packet.command === P.CMD.PLAYER_MOVE) {
         if (packet.payload.length < 8) {
           this.emit("error", { message: "Invalid PLAYER_MOVE packet" });
           return;
@@ -204,7 +204,7 @@
     selectCharacter(name) {
       this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildSelectPlayer(name).slice(3)));
     }
-    moveTo(x, y) {
+    sendChatMap(message) {\n      const text = String(message || "").trim();\n      if (!text) return;\n      if (text.length > 50) throw new RangeError("Tin nhắn tối đa 50 ký tự theo giới hạn máy chủ");\n      this.send(this.codec.encode(P.CMD.CHAT_MAP, P.buildChatMap(text).slice(3)));\n    }\n    moveTo(x, y) {
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < -32768 || x > 32767 || y < -32768 || y > 32767) {
         throw new RangeError("Movement coordinates must be signed 16-bit integers");
       }
