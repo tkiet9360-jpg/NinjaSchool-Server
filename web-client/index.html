@@ -17,6 +17,11 @@
       <div class="notice" id="notice">Bản dựng thử nghiệm • chưa kết nối máy chủ</div>
     </section>
     <section id="skillPanel" class="skill-panel" aria-label="Kỹ năng nhân vật" hidden><strong>KỸ NĂNG</strong><div id="skillButtons" class="skill-buttons"></div></section>
+    <section id="targetPanel" class="target-panel" aria-label="Chọn quái để tấn công" hidden>
+      <strong>QUÁI TRÊN BẢN ĐỒ</strong>
+      <div id="mobTargets" class="mob-targets"></div>
+      <button id="attackTargetBtn" type="button" disabled>ĐÁNH QUÁI ĐANG CHỌN</button>
+    </section>
     <section class="chat-panel" aria-label="Chat trong game">
       <div id="chatLog" class="chat-log" aria-live="polite"><p class="chat-hint">Chat bản đồ sẽ xuất hiện tại đây khi vào game.</p></div>
       <form id="chatForm" class="chat-form"><input id="chatInput" maxlength="50" autocomplete="off" placeholder="Nhập tin nhắn (tối đa 50 ký tự)" aria-label="Tin nhắn"><button id="chatSend" type="submit">GỬI</button></form>
