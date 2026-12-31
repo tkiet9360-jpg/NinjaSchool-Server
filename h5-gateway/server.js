@@ -1,4 +1,6 @@
 const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
 const net = require("node:net");
 const { WebSocketServer, WebSocket } = require("ws");
 
@@ -17,6 +19,7 @@ if (GAME_HOST && (!Number.isInteger(GAME_PORT) || GAME_PORT < 1 || GAME_PORT > 6
 let active = 0;
 const rooms = new Map();
 const TEST_ROOM_LIMIT = 2;
+const CLIENT_DIR = path.resolve(__dirname, "../h5-client");
 
 const server = http.createServer((req, res) => {
   if (req.url === "/health" || req.url === "/") {
