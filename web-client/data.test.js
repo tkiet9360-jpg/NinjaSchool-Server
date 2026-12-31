@@ -43,6 +43,38 @@ assert.equal(pa.y,800);
 assert.equal(pa.isMainchar,false);
 assert.equal(pa.trailingBytes,0);
 
+const oldMobPacket = w().short(12).byte(2).byte(1).int(3).raw([1,2,3])
+ .bool(true).byte(2).byte(4).byte(5).byte(1).byte(2).byte(3)
+ .int(1).byte(1).byte(0).byte(10).byte(20).byte(30).byte(40)
+ .short(1).byte(1).short(-3).short(5).byte(0).short(1).short(99).bytes();
+const oldMob = D.parseMobTemplate(oldMobPacket);
+assert.equal(oldMob.templateId,12);
+assert.equal(oldMob.typeFly,2);
+assert.deepEqual(Array.from(oldMob.images[0]),[1,2,3]);
+assert.deepEqual(oldMob.bossMove,[4,5]);
+assert.deepEqual(oldMob.bossAttack,[[2,3]]);
+assert.deepEqual(oldMob.imageInfo,[{id:0,x:10,y:20,width:30,height:40}]);
+assert.deepEqual(oldMob.frames,[[{dx:-3,dy:5,imageInfoId:0}]]);
+assert.equal(oldMob.trailingBytes,0);
+
+const newMobPacket = w().short(240).byte(1).byte(1).int(2).raw([8,9]).bool(false)
+ .int(1).byte(1).byte(0).byte(11).byte(12).byte(13).byte(14)
+ .short(1).byte(1).short(-4).short(6).byte(0).byte(1).byte(0)
+ .byte(2).short(0).short(1).byte(0)
+ .byte(2).byte(0).byte(1)
+ .byte(1).byte(2)
+ .byte(1).byte(3)
+ .byte(4).byte(5).byte(6).byte(1).bytes();
+const newMob = D.parseMobTemplate(newMobPacket);
+assert.equal(newMob.templateId,240);
+assert.equal(newMob.frames[0][0].flip,1);
+assert.equal(newMob.frames[0][0].onTop,0);
+assert.deepEqual(newMob.sequence,[0,1]);
+assert.deepEqual(newMob.frameChar,[[0,1],[2],[],[3]]);
+assert.deepEqual(newMob.indexSplash,[4,5,6,6]);
+assert.equal(newMob.auxImageInfoCount,1);
+assert.equal(newMob.trailingBytes,0);
+
 console.log("data packet tests passed");
 
 const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).short(120).short(240)
