@@ -78,8 +78,21 @@
     c.addEventListener("map-info", e => {
       const m=e.detail;
       window.NinjaSchoolWorld?.setMap(m);
+      const mobTemplateIds=[...new Set((m.mobs||[]).map(mob=>mob.templateId).filter(id=>Number.isInteger(id)&&id>=0&&id<=255))];
+      for(const id of mobTemplateIds){
+        if(requestedMobTemplates.has(id))continue;
+        try{c.requestNpcTemplate(id);requestedMobTemplates.add(id);}
+        catch(error){addMessage("Chưa yêu cầu được dữ liệu quái "+id+": "+error.message);}
+      }
       addMessage("Bản đồ: "+m.displayName+" • khu "+m.zoneId+" • quái "+m.mobs.length+" • NPC "+m.npcs.length+" • vật phẩm "+m.items.length);
       show("Đã nhận bản đồ "+m.displayName+" từ máy chủ.");
+    });
+    c.addEventListener("mob-template", e => {
+      const template=e.detail;
+      window.NinjaSchoolMobTemplates=window.NinjaSchoolMobTemplates||{};
+      window.NinjaSchoolMobTemplates[template.templateId]=template;
+      window.NinjaSchoolWorld?.setMobTemplate(template);
+      addMessage("Đã nhận hình quái gốc #"+template.templateId+" • "+template.images.length+" ảnh • "+template.frames.length+" khung.");
     });
     c.addEventListener("teleport", e => addMessage("Dịch chuyển nhân vật • tọa độ "+(e.detail.x??"—")+", "+(e.detail.y??"—")));
     c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); });
