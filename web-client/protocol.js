@@ -8,7 +8,7 @@
   const CMD = Object.freeze({
     LOGIN: -127, CLIENT_INFO: -125, CREATE_PLAYER: -125, SELECT_PLAYER: -126, UPDATE_VERSION: -123, UPDATE_DATA: -122, UPDATE_MAP: -121, UPDATE_SKILL: -120, UPDATE_ITEM: -119, UPDATE_VERSION_OK: -118, CLIENT_OK: -101,
     NOT_LOGIN: -29, NOT_MAP: -28, GET_SESSION_ID: -27,
-    PLAYER_MOVE: 1, SKILL_SELECT: 41, CHAT_MAP: -23, SERVER_DIALOG: -26, SERVER_ALERT: -25, SERVER_MESSAGE: -24, SUB_COMMAND: -30, TELEPORT_TRAIN: 119, MAP_INFO: -18, ME_LOAD_ALL: -127
+    PLAYER_MOVE: 1, SKILL_SELECT: 41, PLAYER_ATTACK_NPC: 60, PLAYER_ATTACK_PLAYER: 61, CHAT_MAP: -23, SERVER_DIALOG: -26, SERVER_ALERT: -25, SERVER_MESSAGE: -24, SUB_COMMAND: -30, TELEPORT_TRAIN: 119, MAP_INFO: -18, ME_LOAD_ALL: -127
   });
 
   function u8(n) { return n & 255; }
@@ -191,6 +191,31 @@
     return { playerId, message: text.value };
   }
 
+  // Player.doAttackNpc reads one unsigned byte per target until packet end.
+  function buildAttackNpc(indices) {
+    if (!Array.isArray(indices) || indices.length < 1 || indices.length > 20) throw new RangeError("Select 1–20 monsters");
+    const seen = new Set();
+    const p = payloadWriter();
+    for (const id of indices) {
+      if (!Number.isInteger(id) || id < 0 || id > 255) throw new RangeError("Monster index must be an unsigned byte");
+      if (seen.has(id)) throw new Error("Duplicate monster index");
+      seen.add(id); p.byte(id);
+    }
+    return frame(CMD.PLAYER_ATTACK_NPC, p.bytes());
+  }
+  // Player.doAttackPlayer reads a sequence of 32-bit player IDs until packet end.
+  function buildAttackPlayer(playerIds) {
+    if (!Array.isArray(playerIds) || playerIds.length < 1 || playerIds.length > 20) throw new RangeError("Select 1–20 players");
+    const seen = new Set();
+    const p = payloadWriter();
+    for (const id of playerIds) {
+      if (!Number.isInteger(id) || id < -2147483648 || id > 2147483647) throw new RangeError("Player ID must be a signed 32-bit integer");
+      if (seen.has(id)) throw new Error("Duplicate player ID");
+      seen.add(id); p.int(id);
+    }
+    return frame(CMD.PLAYER_ATTACK_PLAYER, p.bytes());
+  }
+
   function parseCharacterList(payload) {
     const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
     let p = 0;
@@ -207,7 +232,7 @@
     return { characters, bytesRead: p, trailingBytes: b.length - p };
   }
 
-  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, buildPlayerMove, buildSkillSelect, buildChatMap, parseChatMap, parseCharacterList };
+  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, buildPlayerMove, buildSkillSelect, buildChatMap, parseChatMap, buildAttackNpc, buildAttackPlayer, parseCharacterList };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.NinjaSchoolProtocol = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
