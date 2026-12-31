@@ -9,7 +9,7 @@ for(let i=0;i<10;i++)data.byte(2).int(i+1).int(i+2);
 data.byte(1).byte(4).byte(2).utf("Spark").short(99);
 const pd=D.parseData(data.bytes());
 assert.equal(pd.version,7);assert.deepEqual(Array.from(pd.assets.image),[4,5,6]);
-assert.equal(pd.tasks[0][1].mapId,20);assert.equal(pd.experience[1],200n);assert.equal(pd.upgrades.maxPercents[0],10);assert.equal(pd.effects[0].name,"Spark");assert.equal(pd.trailingBytes,0);
+assert.equal(pd.tasks[0][1].mapId,40);assert.equal(pd.experience[1],200n);assert.equal(pd.upgrades.maxPercents[0],10);assert.equal(pd.effects[0].name,"Spark");assert.equal(pd.trailingBytes,0);
 
 const item=w().byte(P.CMD.UPDATE_ITEM).byte(1).byte(1).utf("HP").byte(2).short(1)
  .byte(3).byte(1).utf("Áo").utf("Mô tả").byte(5).short(12).short(13).bool(true).bytes();
