@@ -64,12 +64,8 @@
   function frame(command, payload) {
     const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
     if (p.length > 65000) {
-      // The Java writer emits marker -32 + command + signed 32-bit length.
-      const out = new Uint8Array(6 + p.length);
-      const d = new DataView(out.buffer);
-      out[0] = 0xe0; out[1] = u8(command); d.setInt32(2, p.length);
-      out.set(p, 6);
-      return out;
+      // Session.readMessage() on this server does not implement the writer's -32 format.
+      throw new RangeError("Server reader cannot accept payloads larger than 65000 bytes");
     }
     const out = new Uint8Array(3 + p.length);
     out[0] = u8(command); out[1] = (p.length >>> 8) & 255; out[2] = p.length & 255;
