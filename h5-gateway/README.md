@@ -34,3 +34,6 @@ The original server's `Message` framing and `Session` encryption/key handshake m
 ## Two-player test mode
 
 Open the service root URL in two browser sessions. Enter the same room code and different display names, then tap **Vào phòng 2 người**. The `/test` WebSocket room relays player positions and is capped at two players per room. This is a network synchronization test only; it is not yet connected to the Java game's login or world state. The free Render instance may sleep when idle and take time to wake.
+
+
+Latest H5 test client served from the gateway root; deploy includes the current h5-client files.
