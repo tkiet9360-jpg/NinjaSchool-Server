@@ -15,3 +15,12 @@ The Java server currently accepts player gameplay over a raw TCP socket (default
 
 ## New transport work
 A binary WebSocket-to-TCP bridge skeleton is now in [`websocket-bridge/`](../tree/h5-client/websocket-bridge). Verified protocol notes are in [`docs/h5-protocol-porting.md`](../blob/h5-client/docs/h5-protocol-porting.md). The bridge is not deployed and the browser client does not yet send the game's login sequence.
+
+## Protocol port progress
+- Added `protocol.js`: Java-compatible modified UTF-8 fields, standard packet framing, nested NOT_LOGIN packet helper, and rolling XOR codec.
+- Added `protocol.test.js` with regression checks for framing, modified UTF-8, encryption, and fragmented WebSocket chunks. Run with Node.js: `node protocol.test.js`.
+- Confirmed from the Java source: the first request is GET_SESSION_ID; the server returns a one-byte session key in an unencrypted GET_SESSION_ID response. Subsequent packets use the rolling XOR key. CLIENT_INFO and LOGIN are subcommands inside NOT_LOGIN (-29).
+- Confirmed CLIENT_INFO field order: clientType byte, typeHD byte, GPRS boolean, width int, height int, qwerty boolean, touch boolean, deviceName UTF, versionIp byte, versionIphone int, language byte, provider int, agentCode UTF.
+- LOGIN begins with username UTF, password UTF, and version UTF, followed by optional IMEI UTF, package-name UTF, client-number UTF, and server-id byte.
+- Important limitation: the server's large-packet reader has a special legacy branch that does not straightforwardly match the writer's 4-byte large-length format. Large packet support is intentionally not claimed as complete.
+- The codec is loaded by the page but is not yet wired to a live login UI or server endpoint. No live server connection has been made or tested.
