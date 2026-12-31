@@ -88,7 +88,10 @@
         this.setState("sending-client-info");
         this.send(this.codec.encode(P.CMD.NOT_LOGIN, P.buildClientInfo(this.clientOptions).slice(3)));
         this.setState("waiting-login");
-        this.send(this.codec.encode(P.CMD.NOT_LOGIN, P.buildLogin(this.credentials.username, this.credentials.password, this.clientOptions).slice(3)));
+        const loginPacket = this.codec.encode(P.CMD.NOT_LOGIN, P.buildLogin(this.credentials.username, this.credentials.password, this.clientOptions).slice(3));
+        this.send(loginPacket);
+        // The password is no longer needed after the login frame is sent.
+        this.credentials = null;
         this.loginSent = true;
         this.emit("login-sent", {});
         return;
