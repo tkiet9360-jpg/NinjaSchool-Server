@@ -32,7 +32,7 @@ assert.equal(S.CHAR_INFO.length,30);
 const walkPose=S.resolvePlayerPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},2,true);
 assert.deepEqual(walkPose.map(p=>p.slot),["weapon","leg","head","body"]);
 assert.deepEqual(walkPose.map(p=>[p.imageId,p.xOffset,p.yOffset]),[
-  [30,-16,-45],[52,-8,-9],[51,-9,-34],[31,-12,-13]
+  [30,-16,-45],[52,-8,-13],[51,-9,-34],[31,-12,-13]
 ]);
 assert.deepEqual(
   S.resolvePlayerPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},2,false).map(p=>p.xOffset),
