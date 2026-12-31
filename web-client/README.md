@@ -15,14 +15,14 @@ The connect panel requires a separately deployed WSS bridge URL, a running Java 
 - WSS transport that starts the session-key handshake, sends CLIENT_INFO and LOGIN, and handles selected server packet types.
 - Character-list packet decoder and request builders for character selection/creation.
 - Decoders for selected data, map, item, skill, map-info, and player-load packet layouts.
-- Experimental map renderer that reads original binary map files and shows diagnostic tile cells plus server entities. It does not yet draw the authentic tile artwork or original animated character sprites.
-- Unit tests for protocol framing, data decoders, and the browser transport handshake.
+- Experimental map renderer that reads original binary map files, loads individual `Small{id}.png` tile images from the original `data/x1`–`data/x4` assets, selects an image scale using device pixel ratio, and draws server-provided map entities. Missing tile images fall back to diagnostic colors. This is not yet the original client's complete atlas/layer renderer.
+- Unit tests for protocol framing, data decoders, browser transport handshake, original binary map parsing, and device-pixel-ratio asset scale selection.
 
 ## Not implemented or not verified
 
 - No live Java server or WSS bridge is deployed by this repository.
 - No end-to-end account login or character creation/selection has been tested against a running server.
-- The full original client presentation, authentic terrain/tile atlas rendering, character/NPC/mob animation, inventory/skills UI, chat, combat/skill actions, quests, shops, and complete multiplayer experience are not finished.
+- Original animated player/NPC/mob sprites and animation, complete original terrain/layer rendering, inventory, quests, shops, and the full multiplayer experience are not finished. The current HUD is populated from selected decoded player packets only.
 - Some server packet layouts are only partially decoded and must be verified with real server captures before relying on them.
 - The local demo movement/attack controls are not proof that real server-side movement or combat works.
 
@@ -40,6 +40,7 @@ From the repository root, with Node.js 20 or later:
 node web-client/protocol.test.js
 node web-client/data.test.js
 node web-client/transport.test.js
+node web-client/map-renderer.test.js
 ```
 
 GitHub Actions runs these unit tests on pushes to `h5-client`. A green test run validates only the tested code paths; it does not mean that a live server, login, or full gameplay is working.
