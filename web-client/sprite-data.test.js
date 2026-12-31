@@ -19,6 +19,15 @@ assert.deepEqual(parts[0].frames[0],{imageId:22,dx:-4,dy:5});
 assert.equal(parts[0].frames[9].imageId,39);
 assert.equal(parts[1].type,0);
 assert.equal(parts[1].frames.length,8);
+const rightPose=S.resolveStandingPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},true);
+assert.deepEqual(rightPose.map(p=>p.slot),["weapon","leg","head","body"]);
+assert.deepEqual(rightPose.map(p=>[p.imageId,p.xOffset,p.yOffset,p.flipX]),[
+  [30,-13,-41,false],[51,-6,-8,false],[50,-10,-32,false],[30,-15,-11,false]
+]);
+const leftPose=S.resolveStandingPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},false);
+assert.deepEqual(leftPose.map(p=>p.xOffset),[13,6,10,15]);
+assert.ok(leftPose.every(p=>p.flipX));
+assert.equal(S.resolveStandingPose(parts,{weaponPart:-1,legPart:-1,headPart:-1,bodyPart:-1}).length,0);
 assert.deepEqual(parts[1].frames[7],{imageId:57,dx:7,dy:-7});
 assert.throws(()=>S.parseNinjaPartTable(Uint8Array.from([0,1,9])),/loại bộ phận/);
 assert.throws(()=>S.parseNinjaPartTable(Uint8Array.from([0,1,0,0])),/cắt/);
