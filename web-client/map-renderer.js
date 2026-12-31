@@ -129,13 +129,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     if(!template || !Number.isInteger(template.templateId))return false;
     const mobType=window.NinjaSchoolMobTypes && window.NinjaSchoolMobTypes[template.templateId] ? window.NinjaSchoolMobTypes[template.templateId].type : 0;
     const entry={...template,type:mobType,images:[],loaded:0};
+    const sharedImages=new Map();
     (template.images||[]).forEach(bytes=>{
+      if(sharedImages.has(bytes)){entry.images.push(sharedImages.get(bytes));return;}
       const type=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71?"image/png":
         bytes[0]===255&&bytes[1]===216?"image/jpeg":"";
       const image=new Image();
       image.onload=()=>{entry.loaded++;draw();};
       image.onerror=()=>draw();
       image.src=URL.createObjectURL(new Blob([bytes],type?{type}:undefined));
+      sharedImages.set(bytes,image);
       entry.images.push(image);
     });
     world.mobTemplates.set(template.templateId,entry);
