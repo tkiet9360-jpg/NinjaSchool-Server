@@ -8,7 +8,7 @@
   const canvas = document.getElementById("game");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, cameraX:0 };
+  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0 };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   function loadMap(id) {
@@ -29,6 +29,7 @@
   }
   function setMap(info) {
     world.map=info; world.player={x:info.playerX||0,y:info.playerY||0};
+    world.grid=null;
     loadMap(info.mapId).then(grid=>{ if(world.map===info) world.grid=grid; })
       .catch(err=>{world.grid=null; console.warn("[NinjaSchoolWorld]",err.message);});
   }
@@ -56,7 +57,7 @@
       }
       (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
       (m.npcs||[]).forEach(o=>marker(o.x,o.y,"#70c6f2","NPC",7));
-      (m.mobs||[]).forEach((o,i)=>marker(o.x,o.y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7));
+      (m.mobs||[]).forEach(o=>marker(o.x,o.y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7));
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
       marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
       ctx.restore();
@@ -70,9 +71,13 @@
     ctx.fillText("Bản đồ máy chủ • Q: "+(m.mobs||[]).length+" • NPC: "+(m.npcs||[]).length,W/2-130,48);
     return true;
   }
-  function move(dx) {
+  function move(dx,dy) {
     if(!world.map) return false;
-    const speed=4; world.player.x=Math.max(0,world.player.x+dx*speed);
+    const speed=4;
+    const maxX=world.grid?world.grid.width*TILE:32767;
+    const maxY=world.grid?world.grid.height*TILE:32767;
+    world.player.x=Math.max(0,Math.min(maxX,world.player.x+dx*speed));
+    world.player.y=Math.max(0,Math.min(maxY,world.player.y+dy*speed));
     const now=Date.now();
     if(world.client && now-world.lastSend>90) {
       try { world.client.moveTo(Math.round(world.player.x),Math.round(world.player.y)); world.lastSend=now; } catch(e) {}
