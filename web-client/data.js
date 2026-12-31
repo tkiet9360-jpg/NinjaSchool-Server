@@ -135,6 +135,21 @@
     return {...player,remaining:r.b.slice(r.p),...r.done()};
   }
 
+  function parsePlayerAppearance(payload) {
+    const r = new Reader(payload);
+    const p = { playerId:r.i32(), clanName:r.utf() };
+    if (p.clanName) p.clanType = r.u8();
+    p.invisible = r.bool(); p.pkType = r.u8(); p.classId = r.u8(); p.gender = r.u8();
+    p.headPart = r.i16(); p.name = r.utf(); p.hp = r.i32(); p.hpFull = r.i32(); p.level = r.u8();
+    p.weaponPart = r.i16(); p.bodyPart = r.i16(); p.legPart = r.i16(); p.petNpcId = r.i8();
+    p.x = r.i16(); p.y = r.i16(); p.hpBuff = r.i16(); p.mpBuff = r.i16();
+    const effectCount = r.u8(); p.effects = [];
+    if (effectCount > 64) throw new RangeError('Unreasonable player effect count');
+    for (let i=0;i<effectCount;i++) p.effects.push({id:r.u8(),timeRemain:r.i32(),timeLength:r.i32(),param:r.i16()});
+    p.isMainchar = r.bool(); p.isClone = r.bool();
+    return {...p, remaining:r.b.slice(r.p), ...r.done()};
+  }
+
   function parseMapInfo(payload) {
     const r = new Reader(payload);
     const map = {
@@ -161,6 +176,6 @@
     return {...map,...r.done()};
   }
 
-  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parseSkill,parseTreeMap});
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parsePlayerAppearance,parseSkill,parseTreeMap});
   if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
 })(typeof globalThis!=="undefined"?globalThis:this);
