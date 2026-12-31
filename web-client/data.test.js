@@ -27,3 +27,16 @@ const ps=D.parseSkill(skill);assert.equal(ps.classes[0].templates[0].levels[0].o
 assert.equal(ps.trailingBytes,0);
 assert.throws(()=>D.parseItem([P.CMD.UPDATE_ITEM]),/Truncated/);
 console.log("data packet tests passed");
+
+const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).short(120).short(240)
+ .byte(1).short(10).short(20).short(30).short(40)
+ .byte(1).bool(false).bool(true).bool(false).bool(false).bool(true)
+ .byte(8).byte(2).int(900).byte(12).int(1000).short(300).short(400).byte(1).byte(0).bool(false)
+ .byte(1).utf("Hình nộm").short(500).short(600)
+ .byte(1).byte(2).short(700).short(800)
+ .byte(1).short(9).short(10).short(11).short(12)
+ .utf("Làng Tre - Khu 4").byte(2).byte(3).byte(4).bytes();
+const mi=D.parseMapInfo(mapInfo);
+assert.equal(mi.name,"Làng Tre");assert.equal(mi.mobs[0].maxHp,1000);
+assert.equal(mi.npcs[0].templateId,2);assert.equal(mi.items[0].templateId,10);
+assert.deepEqual(mi.standIndexes,[3,4]);assert.equal(mi.trailingBytes,0);
