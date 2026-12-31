@@ -258,7 +258,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   function draw() {
     if(!world.map) return false;
     const m=world.map, g=world.grid, W=canvas.width,H=canvas.height;
-    let hasAnimatedNpc=false,hasAnimatedPlayer=false;
+    let hasAnimatedNpc=false,hasAnimatedMob=false,hasAnimatedPlayer=false;
     ctx.fillStyle="#17232a";ctx.fillRect(0,0,W,H);
     if(g) {
       const mapW=g.width*TILE,mapH=g.height*TILE;
@@ -294,12 +294,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
           if(frames.length>1)hasAnimatedNpc=true;
         } else marker(o.x,o.y,"#70c6f2","NPC "+o.templateId,7);
       });
-      (m.mobs||[]).forEach(o=>{
+      (m.mobs||[]).forEach((o,index)=>{
         if(o.disabled || o.hp<=0)return;
         const x=o.x,y=o.y;
-        // Mob template IDs are not proven to share the NPC sprite namespace.
-        // Keep the diagnostic marker until the original mob-part mapping is decoded.
-        marker(x,y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7);
+        const rendered=drawMobSprite(o,index);
+        if(!rendered)marker(x,y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7);
+        const template=world.mobTemplates.get(o.templateId);
+        if(template && ((o.isBoss && template.frames && template.frames.length>1)||(!o.isBoss && template.images.length>1)))hasAnimatedMob=true;
         const ratio=o.maxHp>0?Math.max(0,Math.min(1,o.hp/o.maxHp)):0;
         ctx.fillStyle="#111827";ctx.fillRect(x-15,y+12,30,4);
         ctx.fillStyle=ratio>.5?"#48d17c":ratio>.2?"#e8bd55":"#ee6262";
@@ -331,7 +332,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     ctx.fillText((m.displayName||m.name||"Bản đồ")+" • Khu "+m.zoneId,W/2-130,28);
     ctx.font="12px system-ui";ctx.fillStyle="#d8e2ef";
     ctx.fillText("Bản đồ máy chủ • Q: "+(m.mobs||[]).length+" • NPC: "+(m.npcs||[]).length,W/2-130,48);
-    if((hasAnimatedNpc||hasAnimatedPlayer)&&!world.animating){world.animating=true;requestAnimationFrame(()=>{world.animating=false;draw();});}
+    if((hasAnimatedNpc||hasAnimatedMob||hasAnimatedPlayer)&&!world.animating){world.animating=true;requestAnimationFrame(()=>{world.animating=false;draw();});}
     return true;
   }
   function move(dx,dy) {
@@ -354,7 +355,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     return true;
   }
   window.NinjaSchoolWorld={
-    setMap,setTreeMap,draw,move,parseMapBytes,
+    setMap,setMobTemplate,setTreeMap,draw,move,parseMapBytes,
     setClient(client){world.client=client;},
     setPlayerMove(p){
       if(!world.map)return;
