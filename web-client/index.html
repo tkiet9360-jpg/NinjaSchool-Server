@@ -8,6 +8,26 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+
+  <section id="mainMenu" class="main-menu" aria-label="Menu chính Ninja School">
+    <div class="menu-panel">
+      <div class="menu-mark">忍者 • THẾ GIỚI NHẪN GIẢ</div>
+      <h1>NINJA SCHOOL</h1>
+      <p class="menu-version">H5 ONLINE · PHIÊN BẢN THỬ NGHIỆM</p>
+      <div class="menu-emblem" aria-hidden="true">影</div>
+      <button id="menuStart" class="menu-primary" type="button">BẮT ĐẦU</button>
+      <button id="menuGuideToggle" class="menu-secondary" type="button">HƯỚNG DẪN</button>
+      <div id="menuGuide" class="menu-guide" hidden>
+        <b>Cách vào game</b><br>
+        1. Nhập địa chỉ WSS của cầu nối máy chủ.<br>
+        2. Nhập tài khoản và mật khẩu đã có.<br>
+        3. Bấm KẾT NỐI / ĐĂNG NHẬP, sau đó chọn nhân vật.<br><br>
+        <span>Máy chủ Java và cầu nối WSS cần hoạt động thì mới chơi online được.</span>
+      </div>
+      <div class="menu-status">TỐI ƯU CHO IPHONE · XOAY NGANG ĐỂ CHƠI</div>
+    </div>
+  </section>
+
   <main id="app">
     <header class="topbar"><strong>忍者 NINJA SCHOOL</strong><span id="connection">BẢN H5 • ĐANG CHẠY THỬ</span></header>
     <section class="connect-panel" aria-label="Kết nối máy chủ"><div class="connect-title">KẾT NỐI MÁY CHỦ NINJA SCHOOL</div><label>Địa chỉ WebSocket bảo mật (WSS)<input id="bridgeUrl" type="url" placeholder="wss://địa-chỉ-cầu-nối/game" autocomplete="url"></label><div class="credentials"><label>Tài khoản<input id="username" autocomplete="username" placeholder="Tên tài khoản"></label><label>Mật khẩu<input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"></label></div><button id="connectBtn" type="button">KẾT NỐI / ĐĂNG NHẬP</button><p id="netStatus" role="status">Chưa kết nối. Cần máy chủ Java và cầu nối WSS đang hoạt động.</p><div id="characterArea" hidden><strong>Nhân vật nhận từ máy chủ</strong><ul id="characterList"></ul><div class="create-character"><strong>Tạo nhân vật mới</strong><label>Tên nhân vật<input id="newCharacterName" maxlength="16" autocomplete="off" placeholder="Nhập tên nhân vật"></label><div class="create-fields"><label>Giới tính<select id="newCharacterGender"><option value="0">Nam</option><option value="1">Nữ</option></select></label><label>Head ID<input id="newCharacterHead" type="number" min="0" max="255" value="0" inputmode="numeric"></label></div><button id="createCharacterBtn" type="button">TẠO NHÂN VẬT</button></div></div><div id="serverMessages" aria-live="polite"></div></section>
@@ -47,5 +67,6 @@
   <script src="./map-renderer.js"></script>
   <script src="./game.js"></script>
   <script src="./connection-ui.js"></script>
+  <script src="./menu.js"></script>
 </body>
 </html>
