@@ -40,4 +40,21 @@ assert.equal(ciMessage.payload[0], P.CMD.CLIENT_INFO);
 assert.equal(loginMessage.payload[0], P.CMD.LOGIN);
 assert.equal(P.readUTF(loginMessage.payload, 1).value, "tester");
 
+
+const charPayload = P.payloadWriter().byte(P.CMD.SELECT_PLAYER).byte(1)
+  .byte(0).utf("Hanzo").utf("Chưa vào môn phái").byte(1)
+  .short(10).short(20).short(30).short(40).bytes();
+const parsed = P.parseCharacterList(charPayload);
+assert.equal(parsed.characters.length, 1);
+assert.equal(parsed.characters[0].name, "Hanzo");
+assert.equal(parsed.characters[0].weapon, 40);
+const ready = new P.Codec();
+ready.setKey([0x22]);
+const readyPacket = ready.encode(P.CMD.NOT_MAP, P.buildClientOk().slice(3));
+const readyServer = new P.Codec();
+readyServer.setKey([0x22]);
+const readyDecoded = readyServer.push(readyPacket)[0];
+assert.equal(readyDecoded.command, P.CMD.NOT_MAP);
+assert.equal(readyDecoded.payload[0], P.CMD.CLIENT_OK);
+
 console.log("protocol tests passed");
