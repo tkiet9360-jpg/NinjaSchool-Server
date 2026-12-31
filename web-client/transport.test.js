@@ -110,3 +110,13 @@ chatClient.addEventListener("chat", e => { receivedChat = e.detail; });
 chatClient.handlePacket({ command: P.CMD.CHAT_MAP, payload: P.payloadWriter().int(9).utf("Hello").bytes() });
 assert.deepEqual(receivedChat, { playerId: 9, message: "Hello" });
 assert.throws(() => chatClient.sendChatMap("x".repeat(51)), /50/);
+
+const skillClient = new Transport({ url: "wss://bridge.example/game" });
+skillClient.socket = { readyState: FakeWebSocket.OPEN, send(data) { this.last = Uint8Array.from(data); } };
+skillClient.codec.setKey([0x41]);
+skillClient.selectSkill(123);
+const skillReader = new P.Codec(); skillReader.setKey([0x41]);
+const selectedSkill = skillReader.push(skillClient.socket.last)[0];
+assert.equal(selectedSkill.command, P.CMD.SKILL_SELECT);
+assert.equal(new DataView(selectedSkill.payload.buffer).getInt16(0), 123);
+assert.throws(() => skillClient.selectSkill(40000), /signed 16-bit/);
