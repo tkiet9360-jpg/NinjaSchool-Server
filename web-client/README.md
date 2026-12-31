@@ -48,3 +48,6 @@ GitHub Actions runs these unit tests on pushes to `h5-client`. A green test run 
 ## Safety
 
 Do not enter a valuable or reused password into an unverified bridge. Use a test account until TLS, bridge access controls, the Java server, and end-to-end protocol behavior have been checked.
+
+
+Player appearance packets are decoded and tested for the original head, weapon, body, and leg part IDs. The binary `data/array/nj_part` table is retained as an original asset; its proprietary record layout and the exact part-image composition rules are not yet verified, so the client does not guess at player sprite assembly.
