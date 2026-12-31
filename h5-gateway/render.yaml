@@ -1,17 +1,14 @@
 services:
   - type: web
-    name: ninja-school-h5-gateway
+    name: ninja-school-h5-test
     runtime: node
     plan: free
+    region: singapore
     rootDir: h5-gateway
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
     envVars:
-      - key: GAME_HOST
-        sync: false
-      - key: GAME_PORT
-        value: "14444"
       - key: ALLOWED_ORIGINS
         sync: false
       - key: MAX_CLIENTS
