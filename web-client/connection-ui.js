@@ -82,7 +82,7 @@
       const mobTemplateIds=[...new Set((m.mobs||[]).map(mob=>mob.templateId).filter(id=>Number.isInteger(id)&&id>=0&&id<=255))];
       for(const id of mobTemplateIds){
         if(requestedMobTemplates.has(id))continue;
-        try{c.requestNpcTemplate(id);requestedMobTemplates.add(id);}
+        try{c.requestMobTemplate(id);requestedMobTemplates.add(id);}
         catch(error){addMessage("Chưa yêu cầu được dữ liệu quái "+id+": "+error.message);}
       }
       addMessage("Bản đồ: "+m.displayName+" • khu "+m.zoneId+" • quái "+m.mobs.length+" • NPC "+m.npcs.length+" • vật phẩm "+m.items.length);
