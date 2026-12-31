@@ -119,6 +119,75 @@
     return { images, behind, middle, top, ...end };
   }
 
+  // Response to REQUEST_NPCTEMPLATE (-108): original image blobs and frame atlas data.
+  function parseMobTemplate(payload) {
+    const r = new Reader(payload);
+    const templateId = r.i16();
+    if (templateId < 0 || templateId > 255) throw new RangeError("Invalid mob template id");
+    const typeFly = r.i8();
+    const imageCount = r.u8();
+    if (imageCount > 16) throw new RangeError("Unreasonable mob image count");
+    const images = [];
+    for (let i=0;i<imageCount;i++) images.push(r.blob());
+    const hasBossSequences = r.bool();
+    const bossMove = [], bossAttack = [];
+    if (hasBossSequences) {
+      const moveCount = r.u8();
+      if (moveCount > 128) throw new RangeError("Unreasonable boss move sequence");
+      for(let i=0;i<moveCount;i++) bossMove.push(r.i8());
+      const attackCount = r.u8();
+      if (attackCount > 64) throw new RangeError("Unreasonable boss attack sequence count");
+      for(let i=0;i<attackCount;i++) {
+        const n=r.u8();
+        if(n>128) throw new RangeError("Unreasonable boss attack sequence length");
+        const seq=[]; for(let j=0;j<n;j++) seq.push(r.i8());
+        bossAttack.push(seq);
+      }
+    }
+    const metadataLength = r.i32();
+    if (metadataLength < 0 || metadataLength > 16777216) throw new RangeError("Invalid mob metadata length");
+    const result = {templateId,typeFly,images,hasBossSequences,bossMove,bossAttack,metadataLength,
+      imageInfo:[],frames:[],sequence:[],frameChar:[[],[],[],[]],indexSplash:[]};
+    if (metadataLength > 0) {
+      const infoCount=r.u8();
+      for(let i=0;i<infoCount;i++) result.imageInfo.push({
+        id:r.i8(),x:r.u8(),y:r.u8(),width:r.u8(),height:r.u8()
+      });
+      const frameCount=r.u16();
+      if(frameCount>2048) throw new RangeError("Unreasonable mob frame count");
+      for(let i=0;i<frameCount;i++) {
+        const n=r.u8(),parts=[];
+        if(n>128) throw new RangeError("Unreasonable mob frame component count");
+        for(let j=0;j<n;j++) {
+          const part={dx:r.i16(),dy:r.i16(),imageInfoId:r.i8()};
+          if(templateId>=236){part.flip=r.i8();part.onTop=r.i8();}
+          parts.push(part);
+        }
+        result.frames.push(parts);
+      }
+      if(templateId<236) {
+        const discardCount=r.u16();
+        if(discardCount>4096) throw new RangeError("Unreasonable legacy mob tail");
+        for(let i=0;i<discardCount;i++) r.i16();
+      } else {
+        const sequenceCount=r.u8();
+        for(let i=0;i<sequenceCount;i++) result.sequence.push(r.i16());
+        r.i8();
+        for(let m=0;m<4;m++) {
+          if(m===2) continue;
+          const n=r.u8(),frames=[];
+          if(n>128) throw new RangeError("Unreasonable character animation frame count");
+          for(let i=0;i<n;i++) frames.push(r.i8());
+          result.frameChar[m]=frames;
+        }
+        result.indexSplash=[r.i8(),r.i8(),r.i8(),0];
+        result.indexSplash[3]=result.indexSplash[2];
+        result.auxImageInfoCount=r.u8();
+      }
+    }
+    return {...result,...r.done()};
+  }
+
   function parsePlayerLoad(payload) {
     const r = new Reader(payload);
     const player = { playerId:r.i32(), clanName:r.utf() };
@@ -176,6 +245,6 @@
     return {...map,...r.done()};
   }
 
-  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parsePlayerAppearance,parseSkill,parseTreeMap});
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parsePlayerAppearance,parseSkill,parseTreeMap,parseMobTemplate});
   if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
 })(typeof globalThis!=="undefined"?globalThis:this);
