@@ -15,6 +15,19 @@
       e.detail.characters.forEach(ch=>{const li=document.createElement("li");li.textContent=ch.name+" • "+ch.className+" • cấp "+ch.level;const pick=document.createElement("button");pick.textContent="Chọn";pick.addEventListener("click",()=>{try{c.selectCharacter(ch.name);show("Đã gửi yêu cầu chọn nhân vật "+ch.name);}catch(err){show(err.message,true);}});li.append(" ",pick);list.append(li);});
     });
     ["data","items","maps","skills"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
+    c.addEventListener("player-loaded", e => {
+      const p=e.detail;
+      if(p.name) addMessage("Đã vào game: "+p.name+" • HP "+p.hp+"/"+p.hpFull+" • MP "+p.mp+"/"+p.mpFull+" • Xu "+p.xu+" • Yên "+p.yen);
+      else addMessage("Máy chủ gửi dữ liệu nhân vật; chưa giải mã được đầy đủ.");
+    });
+    c.addEventListener("map-info", e => {
+      const m=e.detail;
+      addMessage("Bản đồ: "+m.displayName+" • khu "+m.zoneId+" • quái "+m.mobs.length+" • NPC "+m.npcs.length+" • vật phẩm "+m.items.length);
+      show("Đã nhận bản đồ "+m.displayName+" từ máy chủ.");
+    });
+    c.addEventListener("teleport", e => addMessage("Dịch chuyển nhân vật • tọa độ "+(e.detail.x??"—")+", "+(e.detail.y??"—")));
+    c.addEventListener("player-move", e => addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y));
+
   }
   button.addEventListener("click",()=>{
     if(client) client.close();
