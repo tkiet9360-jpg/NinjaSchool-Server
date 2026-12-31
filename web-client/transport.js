@@ -72,9 +72,9 @@
       if (!this.socket || this.socket.readyState !== WebSocket.OPEN) throw new Error("WebSocket is not connected");
       this.socket.send(bytes);
     }
-    requestNpcTemplate(templateId) {
+    requestMobTemplate(templateId) {
       if (!Number.isInteger(templateId) || templateId < 0 || templateId > 255) throw new RangeError("Invalid mob template id");
-      this.send(this.codec.encode(P.CMD.NOT_MAP, [P.CMD.REQUEST_NPCTEMPLATE, templateId]));
+      this.send(this.codec.encode(P.CMD.NOT_MAP, [P.CMD.REQUEST_MOB_TEMPLATE, templateId]));
     }
     handlePacket(packet) {
       if (packet.command === P.CMD.GET_SESSION_ID && this.state === "waiting-session-key") {
