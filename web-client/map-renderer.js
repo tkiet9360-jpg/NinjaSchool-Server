@@ -128,6 +128,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   function setMobTemplate(template) {
     if(!template || !Number.isInteger(template.templateId))return false;
     const mobType=window.NinjaSchoolMobTypes && window.NinjaSchoolMobTypes[template.templateId] ? window.NinjaSchoolMobTypes[template.templateId].type : 0;
+    const previous=world.mobTemplates.get(template.templateId);
+    if(previous){
+      const urls=new Set((previous.images||[]).map(image=>image.__objectUrl).filter(Boolean));
+      urls.forEach(url=>URL.revokeObjectURL(url));
+    }
     const entry={...template,type:mobType,images:[],loaded:0};
     const sharedImages=new Map();
     (template.images||[]).forEach(bytes=>{
@@ -137,7 +142,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       const image=new Image();
       image.onload=()=>{entry.loaded++;draw();};
       image.onerror=()=>draw();
-      image.src=URL.createObjectURL(new Blob([bytes],type?{type}:undefined));
+      image.__objectUrl=URL.createObjectURL(new Blob([bytes],type?{type}:undefined));
+      image.src=image.__objectUrl;
       sharedImages.set(bytes,image);
       entry.images.push(image);
     });
