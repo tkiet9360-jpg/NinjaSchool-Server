@@ -67,7 +67,7 @@
         ws.send(P.frame(P.CMD.GET_SESSION_ID, []));
       };
       ws.onmessage = event => {
-        if (this.state === "waiting-session-key") clearTimer();
+        if (this.state === "waiting-session-key" || this.state === "waiting-login") clearTimer();
         if (!(event.data instanceof ArrayBuffer)) {
           this.emit("error", { message: "Bridge must return binary WebSocket frames" });
           return;
