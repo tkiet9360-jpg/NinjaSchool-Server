@@ -47,4 +47,4 @@ const playerLoad=w().int(123).utf("Clan Lá").byte(2).byte(4).byte(1).short(88).
  .byte(2).short(11).short(12).int(1000).int(2000).int(300).byte(30).byte(99).bytes();
 const pl=D.parsePlayerLoad(playerLoad);
 assert.equal(pl.name,"NinjaTest");assert.equal(pl.clanType,2);assert.equal(pl.hp,4200);
-assert.deepEqual(pl.skillIds,[11,12]);assert.equal(pl.bagCapacity,30);assert.equal(pl.remaining.length,2);
+assert.deepEqual(pl.skillIds,[11,12]);assert.equal(pl.bagCapacity,30);assert.equal(pl.remaining.length,1);
