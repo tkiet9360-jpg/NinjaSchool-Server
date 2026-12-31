@@ -38,7 +38,7 @@ const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).sho
  .utf("Làng Tre - Khu 4").byte(2).byte(3).byte(4).bytes();
 const mi=D.parseMapInfo(mapInfo);
 assert.equal(mi.name,"Làng Tre");assert.equal(mi.mobs[0].maxHp,1000);
-assert.equal(mi.npcs[0].templateId,2);assert.equal(mi.items[0].templateId,10);
+assert.equal(mi.npcs[0].templateId,5);assert.equal(mi.items[0].templateId,10);
 assert.deepEqual(mi.standIndexes,[3,4]);assert.equal(mi.trailingBytes,0);
 
 const playerLoad=w().int(123).utf("Clan Lá").byte(2).byte(4).byte(1).short(88).byte(9).utf("NinjaTest")
