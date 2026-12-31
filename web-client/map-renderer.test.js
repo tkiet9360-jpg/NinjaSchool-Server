@@ -26,14 +26,23 @@ assert.equal(applyPlayerAppearance(state, {
 assert.equal(state.mainPlayerId,101);
 assert.deepEqual(state.player,{x:120,y:240});
 assert.equal(state.mainPlayerAppearance.headPart,7);
+assert.equal(state.mainPlayerAppearance.headPart,7);
+assert.equal(state.mainPlayerAppearance.weaponPart,3);
 assert.equal(state.mainPlayerAppearance.bodyPart,12);
+assert.equal(state.mainPlayerAppearance.legPart,14);
 assert.equal(applyPlayerMove(state,{playerId:101,x:144,y:264}),true);
 assert.deepEqual(state.player,{x:144,y:264});
 assert.equal(state.mainPlayerAppearance.x,144);
 
 assert.equal(applyPlayerAppearance(state,{
-  playerId:202, isMainchar:false, x:300, y:360, name:"Ninja", headPart:9
+  playerId:202, isMainchar:false, x:300, y:360, name:"Ninja",
+  headPart:9, weaponPart:10, bodyPart:11, legPart:12
 }),true);
+assert.deepEqual(
+  {head:state.players.get(202).headPart,weapon:state.players.get(202).weaponPart,
+   body:state.players.get(202).bodyPart,leg:state.players.get(202).legPart},
+  {head:9,weapon:10,body:11,leg:12}
+);
 assert.equal(applyPlayerMove(state,{playerId:202,x:324,y:384}),true);
 assert.deepEqual(
   {x:state.players.get(202).x,y:state.players.get(202).y},
