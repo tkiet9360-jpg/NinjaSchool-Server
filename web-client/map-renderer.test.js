@@ -35,7 +35,7 @@ assert.equal(state.mainPlayerAppearance.facingRight,true);
 assert.deepEqual(state.player,{x:144,y:264});
 assert.equal(applyPlayerMove(state,{playerId:101,x:120,y:264}),true);
 assert.equal(state.mainPlayerAppearance.facingRight,false);
-assert.equal(state.mainPlayerAppearance.x,144);
+assert.equal(state.mainPlayerAppearance.x,120);
 
 assert.equal(applyPlayerAppearance(state,{
   playerId:202, isMainchar:false, x:300, y:360, name:"Ninja",
@@ -52,7 +52,7 @@ assert.equal(applyPlayerMove(state,{playerId:202,x:300,y:384}),true);
 assert.equal(state.players.get(202).facingRight,false);
 assert.deepEqual(
   {x:state.players.get(202).x,y:state.players.get(202).y},
-  {x:324,y:384}
+  {x:300,y:384}
 );
 assert.equal(applyPlayerMove(state,{playerId:999,x:1,y:2}),false);
 assert.equal(applyPlayerAppearance(state,{playerId:NaN,isMainchar:true,x:0,y:0}),false);
