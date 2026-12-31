@@ -16,7 +16,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
 
 (() => {
   "use strict";
-  const canvas = document.getElementById("game");
+  const canvas = typeof document !== "undefined" ? document.getElementById("game") : null;
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0 };
