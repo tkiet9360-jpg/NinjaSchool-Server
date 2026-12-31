@@ -12,3 +12,6 @@ Open `index.html` from a static web host. Controls: hold ◀ / ▶ to move, NH�
 
 ## Server integration notes
 The Java server currently accepts player gameplay over a raw TCP socket (default port 14444), not browser WebSocket. The admin socket (default 19999) is not the player protocol. A WebSocket gateway or a server transport adaptation is required before a browser client can connect. The existing packet framing, encryption handshake, login flow and command handlers must be ported and tested before enabling real accounts.
+
+## New transport work
+A binary WebSocket-to-TCP bridge skeleton is now in [`websocket-bridge/`](../tree/h5-client/websocket-bridge). Verified protocol notes are in [`docs/h5-protocol-porting.md`](../blob/h5-client/docs/h5-protocol-porting.md). The bridge is not deployed and the browser client does not yet send the game's login sequence.
