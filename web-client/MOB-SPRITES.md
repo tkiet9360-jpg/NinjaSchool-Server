@@ -27,4 +27,4 @@ These layouts are ported from the original decompiled client `Controller.cs` met
 
 ## Limits still remaining
 
-The current browser renderer is an initial implementation. It cycles ordinary mob image blobs and composes boss atlas frames, but it does not yet reproduce every original mob state, attack/death animation, boss layer ordering, special effects, and template-specific exceptions. A live-server visual test is still required. If a template is not returned by the server, the map retains a diagnostic marker instead of guessing a sprite.
+The current browser renderer is an initial implementation. Ordinary mobs use the original bottom-center anchor and default right-facing direction from `Mob.dir = 1`; they mirror only when a later server update supplies `dir <= 0`. Boss atlas frames use their component offsets and flip flags. It does not yet reproduce every original mob state, attack/death animation, all boss layer-order details, special effects, and template-specific exceptions. A live-server visual test is still required. If a template is not returned by the server, the map retains a diagnostic marker instead of guessing a sprite.
