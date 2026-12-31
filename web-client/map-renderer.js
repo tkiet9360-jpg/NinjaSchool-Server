@@ -21,24 +21,27 @@ function applyNinjaPlayerAppearance(state, player) {
   if (!state || !player || !Number.isFinite(player.playerId)) return false;
   if (player.isMainchar) {
     state.mainPlayerId = player.playerId;
-    state.mainPlayerAppearance = { ...(state.mainPlayerAppearance || {}), ...player };
+    state.mainPlayerAppearance = { facingRight:true, ...(state.mainPlayerAppearance || {}), ...player };
     state.player = { x: player.x, y: player.y };
     return true;
   }
   const previous = state.players.get(player.playerId) || {};
-  state.players.set(player.playerId, { ...previous, ...player });
+  state.players.set(player.playerId, { facingRight:true, ...previous, ...player });
   return true;
 }
 function applyNinjaPlayerMove(state, move) {
   if (!state || !move || !Number.isFinite(move.x) || !Number.isFinite(move.y)) return false;
   if (move.playerId === state.mainPlayerId) {
+    const previous=state.player||{x:move.x,y:move.y};
+    const facingRight=move.x===previous.x?(state.mainPlayerAppearance?.facingRight!==false):move.x>previous.x;
     state.player = { x: move.x, y: move.y };
-    if (state.mainPlayerAppearance) state.mainPlayerAppearance = { ...state.mainPlayerAppearance, x: move.x, y: move.y };
+    if (state.mainPlayerAppearance) state.mainPlayerAppearance = { ...state.mainPlayerAppearance, x: move.x, y: move.y, facingRight };
     return true;
   }
   const player = state.players.get(move.playerId);
   if (!player) return false;
-  Object.assign(player, { x: move.x, y: move.y });
+  const facingRight=move.x===player.x?(player.facingRight!==false):move.x>player.x;
+  Object.assign(player, { x: move.x, y: move.y, facingRight });
   return true;
 }
 if (typeof module !== "undefined" && module.exports) module.exports = {
@@ -58,8 +61,23 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
   const tilePending=new Set();
-  const assetRoots=ninjaSchoolAssetScales(typeof window !== "undefined" ? window.devicePixelRatio : 1)
-    .map(scale => "../data/x"+scale+"/Small");
+  const spriteImages=new Map();
+  const spritePending=new Set();
+  const assetScales=ninjaSchoolAssetScales(typeof window !== "undefined" ? window.devicePixelRatio : 1);
+  const assetRoots=assetScales.map(scale => "../data/x"+scale+"/Small");
+  function requestSpriteImage(id){
+    if(spriteImages.has(id)||spritePending.has(id))return;
+    spritePending.add(id);
+    let index=0;
+    const tryScale=()=>{
+      if(index>=assetScales.length){spritePending.delete(id);spriteImages.set(id,null);draw();return;}
+      const scale=assetScales[index++],img=new Image();
+      img.onload=()=>{spritePending.delete(id);img.__ninjaScale=scale;spriteImages.set(id,img);draw();};
+      img.onerror=tryScale;
+      img.src=assetRoots[index-1]+id+".png";
+    };
+    tryScale();
+  }
   function requestTileImage(id){
     if(tileImages.has(id)||tilePending.has(id))return;
     tilePending.add(id);
@@ -145,6 +163,36 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     };
     world.npcImages.set(templateId,entry);loadFrame();return entry;
   }
+  function drawPlayerSprite(appearance,x,y){
+    const tables=window.NinjaSchoolSpriteTables,decoder=window.NinjaSchoolSpriteData;
+    if(!tables||!decoder||!appearance)return false;
+    const layers=decoder.resolveStandingPose(tables.parts,appearance,appearance.facingRight!==false);
+    if(!layers.length)return false;
+    let rendered=0;
+    for(const layer of layers){
+      let img=spriteImages.get(layer.imageId);
+      if(img===undefined){requestSpriteImage(layer.imageId);continue;}
+      if(!img||!img.complete||!img.naturalWidth)continue;
+      const factor=img.__ninjaScale||1,w=img.naturalWidth/factor,h=img.naturalHeight/factor;
+      if(layer.flipX){
+        ctx.save();ctx.translate(x+layer.xOffset+w,y+layer.yOffset);ctx.scale(-1,1);
+        ctx.drawImage(img,0,0,w,h);ctx.restore();
+      }else ctx.drawImage(img,x+layer.xOffset,y+layer.yOffset,w,h);
+      rendered++;
+    }
+    return rendered>0;
+  }
+  function drawPlayerLabel(label,x,y){
+    ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;
+    ctx.strokeStyle="#101522";ctx.strokeText(label,x,y-48);
+    ctx.fillStyle="#fff";ctx.fillText(label,x,y-48);
+  }
+  function drawPlayerHp(player){
+    if(!Number.isFinite(player.hp)||!Number.isFinite(player.hpFull)||player.hpFull<=0)return;
+    const ratio=Math.max(0,Math.min(1,player.hp/player.hpFull));
+    ctx.fillStyle="#111827";ctx.fillRect(player.x-13,player.y+11,26,4);
+    ctx.fillStyle="#55cf87";ctx.fillRect(player.x-13,player.y+11,26*ratio,4);
+  }
   function draw() {
     if(!world.map) return false;
     const m=world.map, g=world.grid, W=canvas.width,H=canvas.height;
@@ -197,15 +245,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
       });
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
       drawTreeLayer(world.treeLayers.middle);
-      marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      const mainAppearance=world.mainPlayerAppearance||{};
+      if(!drawPlayerSprite(mainAppearance,world.player.x,world.player.y))marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      drawPlayerLabel("Bạn",world.player.x,world.player.y);
       for (const player of world.players.values()) {
         if (player.isMainchar) continue;
-        marker(player.x,player.y,"#8bd6ff",player.name || ("P"+player.playerId),8);
-        if (Number.isFinite(player.hp) && Number.isFinite(player.hpFull) && player.hpFull > 0) {
-          const ratio=Math.max(0,Math.min(1,player.hp/player.hpFull));
-          ctx.fillStyle="#111827";ctx.fillRect(player.x-13,player.y+11,26,4);
-          ctx.fillStyle="#55cf87";ctx.fillRect(player.x-13,player.y+11,26*ratio,4);
-        }
+        const label=player.name || ("P"+player.playerId);
+        if(!drawPlayerSprite(player,player.x,player.y))marker(player.x,player.y,"#8bd6ff",label,8);
+        drawPlayerLabel(label,player.x,player.y);
+        drawPlayerHp(player);
       }
       drawTreeLayer(world.treeLayers.top);
       ctx.restore();
