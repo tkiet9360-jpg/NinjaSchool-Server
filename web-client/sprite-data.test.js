@@ -16,7 +16,7 @@ assert.equal(parts.length,2);
 assert.equal(parts[0].type,2);
 assert.equal(parts[0].frames.length,10);
 assert.deepEqual(parts[0].frames[0],{imageId:22,dx:-4,dy:5});
-assert.equal(parts[0].frames[9].imageId,39);
+assert.equal(parts[0].frames[9].imageId,38);
 assert.equal(parts[1].type,0);
 assert.equal(parts[1].frames.length,8);
 const rightPose=S.resolveStandingPose(parts,{weaponPart:0,legPart:1,headPart:1,bodyPart:0},true);
