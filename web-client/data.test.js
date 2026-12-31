@@ -1,0 +1,29 @@
+const assert=require("node:assert/strict");
+const P=require("./protocol.js");
+const D=require("./data.js");
+const w=P.payloadWriter;
+const data=w().byte(P.CMD.UPDATE_DATA).byte(7);
+for(const blob of [[1,2],[3],[4,5,6],[7],[8,9]]) data.int(blob.length).raw(blob);
+data.byte(1).byte(2).byte(10).byte(20).byte(2).long(100n).long(200n);
+for(let i=0;i<10;i++)data.byte(2).int(i+1).int(i+2);
+data.byte(1).byte(4).byte(2).utf("Spark").short(99);
+const pd=D.parseData(data.bytes());
+assert.equal(pd.version,7);assert.deepEqual(Array.from(pd.assets.image),[4,5,6]);
+assert.equal(pd.tasks[0][1].mapId,20);assert.equal(pd.experience[1],200n);assert.equal(pd.upgrades.maxPercents[0],10);assert.equal(pd.effects[0].name,"Spark");assert.equal(pd.trailingBytes,0);
+
+const item=w().byte(P.CMD.UPDATE_ITEM).byte(1).byte(1).utf("HP").byte(2).short(1)
+ .byte(3).byte(1).utf("Áo").utf("Mô tả").byte(5).short(12).short(13).bool(true).bytes();
+const pi=D.parseItem(item);assert.equal(pi.items[0].name,"Áo");assert.equal(pi.items[0].isUpToUp,true);
+
+const map=w().byte(P.CMD.UPDATE_MAP).byte(2).byte(1).utf("Làng").byte(1)
+ .utf("Ninja").short(1).short(2).short(3).byte(1).byte(2).utf("Nói chuyện").utf("Mua")
+ .byte(1).byte(4).utf("NPC").int(500).byte(6).byte(7).bytes();
+const pm=D.parseMap(map);assert.equal(pm.maps[0],"Làng");assert.equal(pm.players[0].menus[0][1],"Mua");assert.equal(pm.npcs[0].hp,500);
+
+const skill=w().byte(P.CMD.UPDATE_SKILL).byte(3).byte(1).utf("Sát thương").byte(1)
+ .utf("Đạo sĩ").byte(1).byte(9).utf("Hỏa cầu").byte(5).byte(2).short(44).utf("Bắn lửa").byte(1)
+ .short(100).byte(1).byte(2).short(8).int(900).short(4).short(5).byte(6).byte(1).short(700).byte(37).bytes();
+const ps=D.parseSkill(skill);assert.equal(ps.classes[0].templates[0].levels[0].options[0].templateId,37);
+assert.equal(ps.trailingBytes,0);
+assert.throws(()=>D.parseItem([P.CMD.UPDATE_ITEM]),/Truncated/);
+console.log("data packet tests passed");
