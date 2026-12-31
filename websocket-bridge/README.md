@@ -6,12 +6,12 @@ This Node.js service proxies **binary WebSocket frames** to the Java game's raw 
 
 Required:
 - `TCP_HOST`: reachable private hostname/IP of the Java game server.
+- `ALLOWED_ORIGINS`: comma-separated exact browser origins. The bridge refuses to start if this is empty, to avoid exposing an unrestricted TCP relay.
 
 Optional:
 - `TCP_PORT`: Java game TCP port (default `14444`).
 - `PORT`: HTTP/WebSocket listener port (default `8080`).
 - `WS_PATH`: WebSocket path (default `/game`).
-- `ALLOWED_ORIGINS`: comma-separated exact browser origins. Set this to the deployed H5 site's origin.
 - `MAX_CONNECTIONS`: concurrent WebSocket limit (default `100`).
 - `MAX_BUFFER_BYTES`: backpressure threshold (default `1048576`).
 
@@ -25,7 +25,7 @@ Optional:
 1. Run the Java game server and this bridge on a network where the bridge can reach the Java TCP listener.
 2. Keep the Java TCP port private; do not expose it directly to the public internet.
 3. Configure `ALLOWED_ORIGINS` to the exact H5 origin. Origin filtering is not user authentication.
-4. Add an authentication/rate-limiting layer before allowing public users. The game protocol credentials are sent through the encrypted game-protocol handshake, but the bridge itself is only a byte proxy.
+4. Add an authentication/rate-limiting layer before allowing public users. The bridge now requires an explicit origin allowlist and gives up if the Java TCP connection does not open within 8 seconds. The game protocol credentials are sent through the encrypted game-protocol handshake, but the bridge itself is only a byte proxy.
 5. The bridge forwards TCP byte chunks as binary WebSocket frames. The browser protocol codec must reassemble fragmented game packets.
 6. The bridge sends no synthetic "ready" payload. The browser starts the session handshake on WebSocket open and waits for the Java server's `GET_SESSION_ID` response.
 
