@@ -80,6 +80,19 @@ assert.deepEqual(newMob.indexSplash,[4,5,6,6]);
 assert.equal(newMob.auxImageInfoCount,1);
 assert.equal(newMob.trailingBytes,0);
 
+const npcAttack = D.parsePlayerAttackNpc(w().int(1234).byte(7).byte(2).byte(5).bytes());
+assert.equal(npcAttack.playerId,1234);
+assert.equal(npcAttack.skillId,7);
+assert.deepEqual(npcAttack.mobIndexes,[2,5]);
+assert.equal(npcAttack.trailingBytes,0);
+assert.throws(()=>D.parsePlayerAttackNpc(w().int(1).byte(2).bytes()),/target list/);
+const playerAttack = D.parsePlayerAttackPlayer(w().int(1234).byte(9).int(-8).int(77).bytes());
+assert.equal(playerAttack.playerId,1234);
+assert.equal(playerAttack.skillId,9);
+assert.deepEqual(playerAttack.targetPlayerIds,[-8,77]);
+assert.equal(playerAttack.trailingBytes,0);
+assert.throws(()=>D.parsePlayerAttackPlayer(w().int(1).byte(2).byte(3).bytes()),/target list/);
+
 console.log("data packet tests passed");
 
 const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).short(120).short(240)
