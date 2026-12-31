@@ -50,3 +50,24 @@ assert.deepEqual(postLogin.slice(1).map(packet => packet.payload[0]), [
 ]);
 assert.ok(states.includes("waiting-character-list"));
 console.log("transport handshake tests passed");
+
+const moveClient = new Transport({ url: "wss://bridge.example/game" });
+moveClient.socket = { readyState: FakeWebSocket.OPEN, send(data) { this.last = Uint8Array.from(data); } };
+moveClient.codec.setKey([0x35]);
+moveClient.moveTo(321, 144);
+const moveDecoded = new P.Codec();
+moveDecoded.setKey([0x35]);
+const movePacket = moveDecoded.push(moveClient.socket.last)[0];
+assert.equal(movePacket.command, P.CMD.PLAYER_MOVE);
+assert.deepEqual(Array.from(movePacket.payload), [1, 65, 0, 144]);
+
+const serverEvents = new Transport({ url: "wss://bridge.example/game" });
+const seen = {};
+for (const name of ["player-loaded", "teleport", "player-move"]) serverEvents.addEventListener(name, e => { seen[name] = e.detail; });
+serverEvents.handlePacket({ command: P.CMD.SUB_COMMAND, payload: Uint8Array.from([P.CMD.ME_LOAD_ALL & 255, 9, 8]) });
+assert.equal(serverEvents.state, "in-game");
+assert.deepEqual(Array.from(seen["player-loaded"].payload), [9, 8]);
+serverEvents.handlePacket({ command: P.CMD.TELEPORT_TRAIN, payload: Uint8Array.from([255, 0, 0, 0, 12]) });
+assert.equal(seen.teleport.range, 12);
+serverEvents.handlePacket({ command: P.CMD.PLAYER_MOVE, payload: Uint8Array.from([0, 0, 0, 7, 0, 40, 0, 80]) });
+assert.deepEqual(seen["player-move"], { playerId: 7, x: 40, y: 80 });
