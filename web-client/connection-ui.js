@@ -30,6 +30,16 @@
     c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y); });
 
   }
+  $("createCharacterBtn").addEventListener("click",()=>{
+    if(!client){show("Chưa kết nối máy chủ.",true);return;}
+    const name=$("newCharacterName").value.trim();
+    const gender=Number($("newCharacterGender").value);
+    const head=Number($("newCharacterHead").value);
+    if(!/^[\\p{L}\\p{N}_]{3,16}$/u.test(name)){show("Tên nhân vật phải dài 3–16 ký tự, chỉ gồm chữ, số hoặc dấu gạch dưới.",true);return;}
+    if(!Number.isInteger(head)||head<0||head>255){show("Head ID phải từ 0 đến 255.",true);return;}
+    try{client.createCharacter(name,gender,head);show("Đã gửi yêu cầu tạo nhân vật "+name+". Đang chờ máy chủ xác nhận.");}
+    catch(err){show(err.message,true);}
+  });
   button.addEventListener("click",()=>{
     if(client) client.close();
     const url=$("bridgeUrl").value.trim(),username=$("username").value.trim(),password=$("password").value;
