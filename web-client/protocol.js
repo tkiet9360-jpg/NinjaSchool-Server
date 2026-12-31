@@ -139,13 +139,47 @@
     encode(command, payload) { return this.xorWrite(frame(command, payload)); }
   }
 
-  function buildClientInfo(options) {\n    const o = options || {};\n    const p = payloadWriter()\n      .byte(o.clientType == null ? 3 : o.clientType) // GameServer.CLIENT_IPHONE\n      .byte(o.typeHD == null ? 1 : o.typeHD)\n      .bool(!!o.isGPRS)\n      .int(o.width || 960).int(o.height || 540)\n      .bool(!!o.isQwerty).bool(o.isTouch !== false)\n      .utf(o.deviceName || "iPhone Safari H5")\n      .byte(o.versionIp || 0).int(o.versionIphone || 1)\n      .byte(o.language || 0).int(o.provider || 0)\n      .utf(o.agentCode || "0").bytes();\n    return wrapNotLogin(CMD.CLIENT_INFO, p);\n  }\n\n  function buildLogin(username, password, options) {\n    const o = options || {};\n    const p = payloadWriter().utf(username).utf(password).utf(o.version || "2.20")\n      .utf(o.imei || "H5-" + (o.deviceId || "browser"))\n      .utf(o.packageName || "ninja.school.h5")\n      .utf(o.clientNumber || "h5").byte(o.serverId || 0).bytes();\n    return wrapNotLogin(CMD.LOGIN, p);\n  }\n\n  function wrapNotLogin(subCommand, payload) {
+  function buildClientInfo(options) {
+    const o = options || {};
+    const p = payloadWriter()
+      .byte(o.clientType == null ? 3 : o.clientType) // GameServer.CLIENT_IPHONE
+      .byte(o.typeHD == null ? 1 : o.typeHD)
+      .bool(!!o.isGPRS)
+      .int(o.width || 960).int(o.height || 540)
+      .bool(!!o.isQwerty).bool(o.isTouch !== false)
+      .utf(o.deviceName || "iPhone Safari H5")
+      .byte(o.versionIp || 0).int(o.versionIphone || 1)
+      .byte(o.language || 0).int(o.provider || 0)
+      .utf(o.agentCode || "0").bytes();
+    return wrapNotLogin(CMD.CLIENT_INFO, p);
+  }
+
+  function buildLogin(username, password, options) {
+    const o = options || {};
+    const p = payloadWriter().utf(username).utf(password).utf(o.version || "2.20")
+      .utf(o.imei || "H5-" + (o.deviceId || "browser"))
+      .utf(o.packageName || "ninja.school.h5")
+      .utf(o.clientNumber || "h5").byte(o.serverId || 0).bytes();
+    return wrapNotLogin(CMD.LOGIN, p);
+  }
+
+  function wrapNotLogin(subCommand, payload) {
     const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
     const body = new Uint8Array(1 + p.length); body[0] = u8(subCommand); body.set(p, 1);
     return frame(CMD.NOT_LOGIN, body);
   }
 
-  function buildNotMap(subCommand, payload) {\n    const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);\n    const body = new Uint8Array(1 + p.length); body[0] = u8(subCommand); body.set(p, 1);\n    return frame(CMD.NOT_MAP, body);\n  }\n\n  function buildSelectPlayer(playerName) { return buildNotMap(CMD.SELECT_PLAYER, payloadWriter().utf(playerName).bytes()); }\n  function buildCreatePlayer(name, gender, head) { return buildNotMap(CMD.CREATE_PLAYER, payloadWriter().utf(name).byte(gender).byte(head).bytes()); }\n  function buildClientOk() { return frame(CMD.CLIENT_OK, []); }\n\n  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk };
+  function buildNotMap(subCommand, payload) {
+    const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
+    const body = new Uint8Array(1 + p.length); body[0] = u8(subCommand); body.set(p, 1);
+    return frame(CMD.NOT_MAP, body);
+  }
+
+  function buildSelectPlayer(playerName) { return buildNotMap(CMD.SELECT_PLAYER, payloadWriter().utf(playerName).bytes()); }
+  function buildCreatePlayer(name, gender, head) { return buildNotMap(CMD.CREATE_PLAYER, payloadWriter().utf(name).byte(gender).byte(head).bytes()); }
+  function buildClientOk() { return frame(CMD.CLIENT_OK, []); }
+
+  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.NinjaSchoolProtocol = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
