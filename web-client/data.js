@@ -118,7 +118,8 @@
     if (end.trailingBytes) throw new Error("Unexpected trailing TREE_MAP bytes");
     return { images, behind, middle, top, ...end };
   }
-\n  function parsePlayerLoad(payload) {
+
+  function parsePlayerLoad(payload) {
     const r = new Reader(payload);
     const player = { playerId:r.i32(), clanName:r.utf() };
     if(player.clanName) player.clanType=r.u8();
