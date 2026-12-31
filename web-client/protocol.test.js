@@ -61,3 +61,11 @@ console.log("protocol tests passed");
 
 const move = P.buildPlayerMove(321, 144);
 assert.deepEqual(Array.from(move), [1, 65, 0, 144]);
+
+const chatFrame = P.buildChatMap("Xin chào ninja");
+const chatDecoded = new P.Codec().push(chatFrame)[0];
+assert.equal(chatDecoded.command, P.CMD.CHAT_MAP);
+assert.equal(P.readUTF(chatDecoded.payload, 0).value, "Xin chào ninja");
+const chatReply = P.payloadWriter().int(42).utf("Chào bạn!").bytes();
+assert.deepEqual(P.parseChatMap(chatReply), { playerId: 42, message: "Chào bạn!" });
+assert.throws(() => P.parseChatMap([0, 0, 0, 1]), /Truncated/);
