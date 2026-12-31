@@ -105,31 +105,41 @@
       const messages = [];
       while (this.buffer.length) {
         const keyed = !!this.key;
-        // Do not advance the XOR cursor until an entire frame is available.
-        const headerSize = keyed ? 3 : 3;
-        if (this.buffer.length < headerSize) break;
-        let cmd, size, header;
-        if (!keyed) {
-          cmd = signed(this.buffer[0]); size = (this.buffer[1] << 8) | this.buffer[2]; header = 3;
-        } else {
-          const saved = this.readCursor;
-          const h = this.xorRead(this.buffer.subarray(0, 3));
-          cmd = signed(h[0]);
-          if (cmd === -31) {
-            // Legacy Session.readMessage special case reads a 2-byte signed size.
-            size = (h[1] << 8) | h[2]; header = 3;
-          } else {
-            size = (h[1] << 8) | h[2]; header = 3;
-          }
+        if (this.buffer.length < 1) break;
+        // The server uses -32 + command + int32 length for outbound payloads > 65000.
+        // Peek without consuming the rolling XOR cursor until the whole frame arrives.
+        const saved = this.readCursor;
+        const first = keyed ? this.xorRead(this.buffer.subarray(0, 1))[0] : this.buffer[0];
+        this.readCursor = saved;
+        const large = signed(first) === -32;
+        const header = large ? 6 : 3;
+        if (this.buffer.length < header) break;
+        let command, size;
+        if (keyed) {
+          const h = this.xorRead(this.buffer.subarray(0, header));
           this.readCursor = saved;
+          if (large) {
+            command = signed(h[1]);
+            size = h[2] * 0x1000000 + h[3] * 0x10000 + h[4] * 0x100 + h[5];
+          } else {
+            command = signed(h[0]);
+            size = (h[1] << 8) | h[2];
+          }
+        } else if (large) {
+          command = signed(this.buffer[1]);
+          size = this.buffer[2] * 0x1000000 + this.buffer[3] * 0x10000 + this.buffer[4] * 0x100 + this.buffer[5];
+        } else {
+          command = signed(this.buffer[0]);
+          size = (this.buffer[1] << 8) | this.buffer[2];
+        }
+        if (!Number.isSafeInteger(size) || size < 0 || size > 67108864) {
+          throw new RangeError("Invalid server packet length: " + size);
         }
         if (this.buffer.length < header + size) break;
         const packet = this.buffer.subarray(0, header + size);
         this.buffer = this.buffer.slice(header + size);
-        let decoded;
-        if (keyed) decoded = this.xorRead(packet);
-        else decoded = Uint8Array.from(packet);
-        messages.push({ command: signed(decoded[0]), payload: decoded.slice(header) });
+        const decoded = keyed ? this.xorRead(packet) : Uint8Array.from(packet);
+        messages.push({ command: large ? signed(decoded[1]) : signed(decoded[0]), payload: decoded.slice(header) });
       }
       return messages;
     }
