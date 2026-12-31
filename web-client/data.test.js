@@ -48,3 +48,10 @@ const playerLoad=w().int(123).utf("Clan Lá").byte(2).byte(4).byte(1).short(88).
 const pl=D.parsePlayerLoad(playerLoad);
 assert.equal(pl.name,"NinjaTest");assert.equal(pl.clanType,2);assert.equal(pl.hp,4200);
 assert.deepEqual(pl.skillIds,[11,12]);assert.equal(pl.bagCapacity,30);assert.equal(pl.remaining.length,1);
+
+const treePacket = P.payloadWriter().byte(1).short(42).int(4).raw([137,80,78,71]).byte(1).byte(42).byte(2).byte(3).byte(0).byte(1).byte(42).byte(4).byte(5).bytes();
+const treeDecoded = D.parseTreeMap(treePacket);
+assert.equal(treeDecoded.images[0].id,42);
+assert.deepEqual(Array.from(treeDecoded.images[0].bytes),[137,80,78,71]);
+assert.deepEqual(treeDecoded.behind,[{id:42,x:2,y:3}]);
+assert.deepEqual(treeDecoded.top,[{id:42,x:4,y:5}]);
