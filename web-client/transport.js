@@ -156,6 +156,19 @@
         catch (error) { this.emit("error", { message: "Could not decode chat message: " + error.message }); }
         return;
       }
+      if (packet.command === 3) {
+        try {
+          if (!root.NinjaSchoolData) throw new Error('Player decoder unavailable');
+          this.emit('player-add', root.NinjaSchoolData.parsePlayerAppearance(packet.payload));
+        } catch (error) { this.emit('error', { message: 'Could not decode arriving player: ' + error.message }); }
+        return;
+      }
+      if (packet.command === 2) {
+        if (packet.payload.length !== 4) { this.emit('error', { message: 'Invalid PLAYER_REMOVE packet' }); return; }
+        const view = new DataView(packet.payload.buffer, packet.payload.byteOffset, packet.payload.byteLength);
+        this.emit('player-remove', { playerId:view.getInt32(0) });
+        return;
+      }
       if (packet.command === P.CMD.PLAYER_MOVE) {
         if (packet.payload.length < 8) {
           this.emit("error", { message: "Invalid PLAYER_MOVE packet" });
