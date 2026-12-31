@@ -8,7 +8,7 @@
   const CMD = Object.freeze({
     LOGIN: -127, CLIENT_INFO: -125, CREATE_PLAYER: -125, SELECT_PLAYER: -126, UPDATE_VERSION: -123, UPDATE_DATA: -122, UPDATE_MAP: -121, UPDATE_SKILL: -120, UPDATE_ITEM: -119, UPDATE_VERSION_OK: -118, CLIENT_OK: -101,
     NOT_LOGIN: -29, NOT_MAP: -28, GET_SESSION_ID: -27,
-    PLAYER_MOVE: 1, CHAT_MAP: -23, SUB_COMMAND: -30, TELEPORT_TRAIN: 119, MAP_INFO: -18, ME_LOAD_ALL: -127
+    PLAYER_MOVE: 1, CHAT_MAP: -23, SERVER_DIALOG: -26, SERVER_ALERT: -25, SERVER_MESSAGE: -24, SUB_COMMAND: -30, TELEPORT_TRAIN: 119, MAP_INFO: -18, ME_LOAD_ALL: -127
   });
 
   function u8(n) { return n & 255; }
@@ -194,7 +194,7 @@
     return { characters, bytesRead: p, trailingBytes: b.length - p };
   }
 
-  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, buildPlayerMove, parseCharacterList };
+  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, buildPlayerMove, buildChatMap, parseChatMap, parseCharacterList };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.NinjaSchoolProtocol = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
