@@ -35,7 +35,7 @@ For a normal player character without a clone, the server instead sends the base
 - Layer order and per-frame animation timing for head/body/legs/weapons.
 - The special pet/NPC appearance IDs beyond the two cases explicitly mapped in the server.
 
-Do not render guessed sprite crops from these tables. Keep the current diagnostic player markers until the original table format or an original client decoder is available.
+Do not render guessed sprite crops from these tables. The binary table formats are now confirmed and decoded; retain diagnostic markers until the original pose offsets and drawing order are integrated.
 
 ## Source references in this repository
 
@@ -51,4 +51,4 @@ The original J2ME-derived client source in `Phong940253/ninja-school-unity-decom
 - `nj_part`: big-endian signed 16-bit part count, then for each part: signed 8-bit type followed by per-frame records `imageId (signed 16-bit), dx (signed 8-bit), dy (signed 8-bit)`.
 - Part type frame counts are `0 → 8`, `1 → 18`, `2 → 10`, `3 → 2`.
 
-The client now parses both tables in `web-client/sprite-data.js`, validates truncation/trailing bytes, retains the decoded tables as `window.NinjaSchoolSpriteTables`, and runs synthetic decoder tests in CI. This confirms table structure, but full player rendering still needs the original `CharInfo` animation/frame offsets and exact layer order integrated and tested against the live asset set.
+The client now parses both tables in `web-client/sprite-data.js`, validates truncation/trailing bytes, retains the decoded tables as `window.NinjaSchoolSpriteTables`, and runs synthetic decoder tests in CI. The parser has also been checked against the repository's actual binary files: `nj_image` contains 3,191 records and `nj_part` contains 282 records (types 0:102, 1:84, 2:87, 3:9), with every byte consumed and no trailing data. CI reads the real binary files and asserts those counts. Full player rendering still needs the original `CharInfo` animation/frame offsets and exact layer order integrated and tested against the live asset set.
