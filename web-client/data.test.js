@@ -26,6 +26,23 @@ const skill=w().byte(P.CMD.UPDATE_SKILL).byte(3).byte(1).utf("Sát thương").by
 const ps=D.parseSkill(skill);assert.equal(ps.classes[0].templates[0].levels[0].options[0].templateId,37);
 assert.equal(ps.trailingBytes,0);
 assert.throws(()=>D.parseItem([P.CMD.UPDATE_ITEM]),/Truncated/);
+
+const appearance=w().int(321).utf("").bool(false).byte(1).byte(2).byte(0).short(17).utf("NinjaParts")
+ .int(900).int(1200).byte(25).short(41).short(52).short(63).byte(-1)
+ .short(700).short(800).short(0).short(0).byte(0).bool(false).bool(false).bytes();
+const pa=D.parsePlayerAppearance(appearance);
+assert.equal(pa.playerId,321);
+assert.equal(pa.name,"NinjaParts");
+assert.equal(pa.level,25);
+assert.equal(pa.headPart,17);
+assert.equal(pa.weaponPart,41);
+assert.equal(pa.bodyPart,52);
+assert.equal(pa.legPart,63);
+assert.equal(pa.x,700);
+assert.equal(pa.y,800);
+assert.equal(pa.isMainchar,false);
+assert.equal(pa.trailingBytes,0);
+
 console.log("data packet tests passed");
 
 const mapInfo = w().byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).short(120).short(240)
