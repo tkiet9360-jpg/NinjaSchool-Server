@@ -174,6 +174,15 @@
         }
         return;
       }
+      if (packet.command === P.CMD.TREE_MAP) {
+        try {
+          if (!root.NinjaSchoolData || !root.NinjaSchoolData.parseTreeMap) throw new Error("TREE_MAP decoder is unavailable");
+          this.emit("tree-map", root.NinjaSchoolData.parseTreeMap(packet.payload));
+        } catch (error) {
+          this.emit("error", { message: "Could not decode map artwork: " + error.message });
+        }
+        return;
+      }
       if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.SELECT_PLAYER & 255)) {
         try { this.emit("characters", P.parseCharacterList(packet.payload)); }
         catch (error) { this.emit("error", { message: "Could not parse character list: " + error.message }); }
