@@ -155,7 +155,12 @@
         return;
       }
       if (packet.command === P.CMD.MAP_INFO) {
-        this.emit("map-info", { payload: packet.payload });
+        try {
+          const decoded = root.NinjaSchoolData ? root.NinjaSchoolData.parseMapInfo(packet.payload) : { payload: packet.payload };
+          this.emit("map-info", decoded);
+        } catch (error) {
+          this.emit("error", { message: "Could not decode map info: " + error.message });
+        }
         return;
       }
       if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.SELECT_PLAYER & 255)) {
