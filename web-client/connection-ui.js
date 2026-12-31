@@ -175,6 +175,7 @@
   button.addEventListener("click",()=>{
     if(client) client.close();
     const url=$("bridgeUrl").value.trim(),username=$("username").value.trim(),password=$("password").value;
+    requestedMobTemplates.clear();
     try{
       client=new window.NinjaSchoolTransport({url});
       window.NinjaSchoolWorld?.setClient(client);
