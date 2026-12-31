@@ -30,3 +30,16 @@ jobs:
         run: node web-client/transport.test.js
       - name: Test original binary map parser
         run: node web-client/map-renderer.test.js
+
+  java-server-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '23'
+      - name: Install Apache Ant
+        run: sudo apt-get update && sudo apt-get install -y ant
+      - name: Compile original Java server
+        run: ant -noinput clean jar
