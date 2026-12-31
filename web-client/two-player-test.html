@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<title>Ninja School H5 • Thử 2 người</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:760px;margin:0 auto;padding:18px 0 28px}.brand{font-weight:900;letter-spacing:.12em;color:#f2ce85;font-size:13px}.sub{color:#9eb0c7;font-size:13px;margin-top:5px}h1{font-size:25px;margin:12px 0 5px}.panel{background:#151f31;border:1px solid #2b3b55;border-radius:16px;padding:14px;margin:14px 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{display:block;color:#aebed2;font-size:12px}input{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #40516d;background:#0d1728;color:white;font-size:16px;min-width:0}button{border:0;border-radius:11px;background:#e5bd71;color:#20180d;font-weight:800;padding:13px 16px;font-size:14px;touch-action:manipulation}button:disabled{opacity:.45}.join{width:100%;margin-top:10px}.status{font-size:13px;color:#c1d1e4;margin-top:10px;min-height:20px}.stage{position:relative;overflow:hidden;border:1px solid #34465f;border-radius:16px;background:#172d37}.stage canvas{display:block;width:100%;height:auto;touch-action:none}.players{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.player{background:#1d2a40;border-radius:20px;padding:7px 11px;font-size:12px;color:#dce8f7}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:14px auto 0}.controls button{background:#263750;color:#fff;min-height:54px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}.controls .empty{visibility:hidden}.hint{font-size:12px;line-height:1.5;color:#91a4bc}.link{color:#f2ce85;text-decoration:none}
+</style>
+</head>
+<body><main>
+<div class="brand">忍者 NINJA SCHOOL</div><div class="sub">KIỂM TRA ĐỒNG BỘ • 2 NGƯỜI • H5</div>
+<h1>Phòng thử 2 người</h1><div class="sub">Hai thiết bị vào cùng mã phòng để kiểm tra kết nối và di chuyển.</div>
+<section class="panel">
+<div class="fields">
+<label>Mã phòng<input id="room" maxlength="16" value="KIET2" autocapitalize="characters"></label>
+<label>Tên ninja<input id="name" maxlength="18" placeholder="Tên của mày" autocomplete="nickname"></label>
+</div>
+<button class="join" id="join">VÀO PHÒNG THỬ</button>
+<div class="status" id="status" role="status">Chưa kết nối.</div>
+<div class="players" id="players"></div>
+</section>
+<div class="stage"><canvas id="field" width="900" height="420" aria-label="Sân thử đồng bộ hai người"></canvas></div>
+<nav class="controls" aria-label="Điều khiển di chuyển">
+<span class="empty"></span><button data-dir="up">▲</button><span class="empty"></span>
+<button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+</nav>
+<p class="hint">Giữ các nút mũi tên để di chuyển. Khi người thứ hai vào cùng phòng, cả hai ninja sẽ xuất hiện và chuyển động đồng bộ. Đây là bài thử mạng riêng, chưa phải gameplay Ninja School gốc.</p>
+<p class="hint"><a class="link" href="/">Quay lại bản H5</a></p>
+</main><script src="./two-player-test.js"></script></body></html>
