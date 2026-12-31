@@ -40,6 +40,7 @@
     });
     c.addEventListener("data", e => {
       const detail=e.detail||{};
+      window.NinjaSchoolMobTypes=detail.npcs||[];
       window.NinjaSchoolAssets={
         version:detail.version,
         arrow:detail.assets?.arrow,
