@@ -33,7 +33,8 @@
       if(p.name) addMessage("Đã vào game: "+p.name+" • HP "+p.hp+"/"+p.hpFull+" • MP "+p.mp+"/"+p.mpFull+" • Xu "+p.xu+" • Yên "+p.yen);
       else addMessage("Máy chủ gửi dữ liệu nhân vật; chưa giải mã được đầy đủ.");
     });
-    c.addEventListener("tree-map", e => { window.NinjaSchoolWorld?.setTreeMap(e.detail); });\n    c.addEventListener("map-info", e => {
+    c.addEventListener("tree-map", e => { window.NinjaSchoolWorld?.setTreeMap(e.detail); });
+    c.addEventListener("map-info", e => {
       const m=e.detail;
       window.NinjaSchoolWorld?.setMap(m);
       addMessage("Bản đồ: "+m.displayName+" • khu "+m.zoneId+" • quái "+m.mobs.length+" • NPC "+m.npcs.length+" • vật phẩm "+m.items.length);
