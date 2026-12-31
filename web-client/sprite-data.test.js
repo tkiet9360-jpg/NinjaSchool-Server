@@ -51,4 +51,13 @@ const realTypeCounts=realParts.reduce((counts,part)=>{counts[part.type]=(counts[
 assert.deepEqual(realTypeCounts,{"0":102,"1":84,"2":87,"3":9});
 assert.equal(realParts[0].frames.length,10);
 assert.equal(realParts[1].frames.length,18);
+const referencedImageIds=new Set();
+for(const part of realParts)for(const frame of part.frames){
+  if(frame.imageId>=0&&frame.imageId<realImages.length)referencedImageIds.add(frame.imageId);
+}
+for(const imageId of referencedImageIds){
+  assert.ok(fs.existsSync(path.join(__dirname,"../data/x1/Small"+imageId+".png")),
+    "Missing original extracted sprite Small"+imageId+".png");
+}
+assert.equal(referencedImageIds.size,146);
 console.log("Original nj_image and nj_part table tests passed");
