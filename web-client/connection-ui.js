@@ -26,7 +26,17 @@
       addMessage("Đã nhận "+e.detail.classes.length+" bộ kỹ năng từ máy chủ.");
       renderSkills();
     });
-    c.addEventListener("player-loaded", e => { window.NinjaSchoolPlayer = e.detail; renderSkills(); });
+    c.addEventListener("player-loaded", e => {
+      window.NinjaSchoolPlayer = e.detail;
+      const p=e.detail, hud=$("playerHud");
+      if(hud){
+        hud.hidden=false;
+        $("hudLevel").textContent="LV. "+(p.level ?? "—");
+        $("hudHpText").textContent="HP "+(p.hp ?? "—")+"/"+(p.hpFull ?? "—");
+        $("hudMpText").textContent="MP "+(p.mp ?? "—")+"/"+(p.mpFull ?? "—");
+      }
+      renderSkills();
+    });
     ["data","items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
     c.addEventListener("player-loaded", e => {
       const p=e.detail;
