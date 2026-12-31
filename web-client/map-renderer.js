@@ -12,7 +12,12 @@ function parseNinjaSchoolMapBytes(input) {
   }
   return { width, height, tiles: bytes.slice(2) };
 }
-if (typeof module !== "undefined" && module.exports) module.exports = { parseMapBytes: parseNinjaSchoolMapBytes };
+function ninjaSchoolAssetScales(dpr) {
+  const scale = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
+  const preferred = scale >= 3 ? 4 : scale >= 2 ? 3 : scale >= 1.5 ? 2 : 1;
+  return [preferred, 4, 3, 2, 1].filter((value, index, all) => all.indexOf(value) === index);
+}
+if (typeof module !== "undefined" && module.exports) module.exports = { parseMapBytes: parseNinjaSchoolMapBytes, assetScales: ninjaSchoolAssetScales };
 
 (() => {
   "use strict";
@@ -24,7 +29,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
   const tilePending=new Set();
-  const assetRoots=["../data/x1/Small","/data/x1/Small","./data/x1/Small"];
+  const assetRoots=ninjaSchoolAssetScales(typeof window !== "undefined" ? window.devicePixelRatio : 1)
+    .map(scale => "../data/x"+scale+"/Small");
   function requestTileImage(id){
     if(tileImages.has(id)||tilePending.has(id))return;
     tilePending.add(id);
