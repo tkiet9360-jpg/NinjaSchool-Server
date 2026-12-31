@@ -8,7 +8,13 @@
     c.addEventListener("state", e => show("Trạng thái: "+e.detail.state));
     c.addEventListener("error", e => { show(e.detail.message,true); addMessage(e.detail.message); });
     c.addEventListener("login-sent", () => show("Đã gửi thông tin đăng nhập. Đang chờ phản hồi máy chủ…"));
-    c.addEventListener("message", e => addMessage(e.detail.message));\n    c.addEventListener("chat", e => {\n      const log=$("chatLog");\n      const line=document.createElement("p");\n      line.textContent="Người chơi "+e.detail.playerId+": "+e.detail.message;\n      log.querySelector(".chat-hint")?.remove(); log.append(line); log.scrollTop=log.scrollHeight;\n    });
+    c.addEventListener("message", e => addMessage(e.detail.message));
+    c.addEventListener("chat", e => {
+      const log=$("chatLog");
+      const line=document.createElement("p");
+      line.textContent="Người chơi "+e.detail.playerId+": "+e.detail.message;
+      log.querySelector(".chat-hint")?.remove(); log.append(line); log.scrollTop=log.scrollHeight;
+    });
     c.addEventListener("characters", e => {
       const area=$("characterArea"), list=$("characterList"); area.hidden=false; list.replaceChildren();
       if(!e.detail.characters.length){const li=document.createElement("li");li.textContent="Tài khoản chưa có nhân vật.";list.append(li);return;}
@@ -30,7 +36,14 @@
     c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y); });
 
   }
-  $("chatForm").addEventListener("submit", event => {\n    event.preventDefault();\n    if(!client){show("Chưa kết nối máy chủ.",true);return;}\n    const field=$("chatInput"), message=field.value.trim();\n    if(!message)return;\n    try{client.sendChatMap(message);field.value="";}catch(err){show(err.message,true);}\n  });\n  $("createCharacterBtn").addEventListener("click",()=>{
+  $("chatForm").addEventListener("submit", event => {
+    event.preventDefault();
+    if(!client){show("Chưa kết nối máy chủ.",true);return;}
+    const field=$("chatInput"), message=field.value.trim();
+    if(!message)return;
+    try{client.sendChatMap(message);field.value="";}catch(err){show(err.message,true);}
+  });
+  $("createCharacterBtn").addEventListener("click",()=>{
     if(!client){show("Chưa kết nối máy chủ.",true);return;}
     const name=$("newCharacterName").value.trim();
     const gender=Number($("newCharacterGender").value);
