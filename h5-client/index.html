@@ -9,12 +9,12 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud"><div class="panel"><b>NINJA SCHOOL H5</b><br><span id="state">Chế độ thử nghiệm ngoại tuyến</span></div><div class="panel">❤️ <span id="hp">100</span>　⚡ 100</div></div>
-<div class="topbar"><input id="server" placeholder="Địa chỉ WebSocket (wss://...)" autocomplete="url"><button id="connect">Kết nối</button></div>
+<div class="topbar"><input id="server" placeholder="Gateway WebSocket (tự điền nếu mở từ link test)" autocomplete="url"><button id="connect">Kết nối</button></div>
 <div class="controls"><div class="pad"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="actions"><button class="ctl" data-key="jump">NHẢY</button><button class="ctl" data-key="attack">ĐÁNH</button></div></div>
 <div class="testbar"><input id="roomCode" placeholder="Mã phòng (VD: TEST01)" maxlength="16"><input id="playerName" placeholder="Tên ninja" maxlength="18"><button id="joinTest">Vào phòng 2 người</button></div>\n<div id="notice">Bản client H5 thử nghiệm đã tải.<br>Điều khiển cảm ứng • Chưa kết nối máy chủ thật.</div>
 <script src="./protocol.js"></script>
 <script>
-(()=>{const c=document.getElementById('game'),x=c.getContext('2d'),notice=document.getElementById('notice'),state=document.getElementById('state');let w=0,h=0,ground=0,player={x:100,y:0,vy:0,face:1},keys={left:false,right:false,jump:false,attack:false},sock=null,world=0,testSock=null,testId=null,remotePlayers=[],lastNetSend=0;
+(()=>{const serverInput=document.getElementById('server');if(location.protocol==='https:'&&!serverInput.value)serverInput.value='wss://'+location.host;const c=document.getElementById('game'),x=c.getContext('2d'),notice=document.getElementById('notice'),state=document.getElementById('state');let w=0,h=0,ground=0,player={x:100,y:0,vy:0,face:1},keys={left:false,right:false,jump:false,attack:false},sock=null,world=0,testSock=null,testId=null,remotePlayers=[],lastNetSend=0;
 function resize(){const d=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=Math.round(w*d);c.height=Math.round(h*d);x.setTransform(d,0,0,d,0,0);ground=h*.72;if(!player.y)player.y=ground-48}addEventListener('resize',resize);resize();
 function draw(){x.clearRect(0,0,w,h);let sky=x.createLinearGradient(0,0,0,ground);sky.addColorStop(0,'#7dc8e8');sky.addColorStop(1,'#d6edce');x.fillStyle=sky;x.fillRect(0,0,w,ground);x.fillStyle='#65a85b';x.fillRect(0,ground,w,h-ground);
 for(let i=0;i<7;i++){let bx=((i*190-world*.25)%(w+220)+w+220)%(w+220)-100;x.fillStyle='#4c9654';x.beginPath();x.arc(bx,ground-35,45,Math.PI,0);x.fill();x.fillStyle='#72533c';x.fillRect(bx-5,ground-35,10,35)}
