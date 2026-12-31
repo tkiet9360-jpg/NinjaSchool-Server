@@ -19,6 +19,7 @@
       this.clientOkSent = false;
       this.initialDataRequested = false;
       this.closedByUser = false;
+      this.connectionTimer = null;
     }
     emit(type, detail) {
       this.dispatchEvent(new CustomEvent(type, { detail }));
@@ -29,9 +30,11 @@
     }
     connect(credentials, clientOptions) {
       if (!this.url) throw new Error("Missing WebSocket bridge URL");
-      if (!/^wss:\/\//i.test(this.url) && !/^ws:\/\//i.test(this.url)) {
-        throw new Error("Bridge URL must start with wss:// or ws://");
-      }
+      let endpoint;
+      try { endpoint = new URL(this.url); } catch (_) { throw new Error("Địa chỉ cầu nối không hợp lệ."); }
+      if (endpoint.protocol !== "wss:") throw new Error("Chỉ chấp nhận WSS bảo mật (wss://).");
+      if (endpoint.username || endpoint.password || endpoint.hash) throw new Error("Địa chỉ WSS không được chứa thông tin đăng nhập hoặc fragment.");
+      if (!endpoint.hostname || !endpoint.pathname.endsWith("/game")) throw new Error("Địa chỉ WSS phải trỏ đến đường dẫn /game.");
       if (this.socket && this.socket.readyState < 2) this.socket.close();
       this.codec = new P.Codec();
       this.loginSent = false;
