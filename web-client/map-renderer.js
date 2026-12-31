@@ -180,10 +180,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     const image=template.images[frameIndex];
     if(!image||!image.complete||!image.naturalWidth)return false;
     const w=image.naturalWidth,h=image.naturalHeight;
-    const flip=template.type!==0 && index%3===0;
+    // Original Mob.paint() draws ordinary mobs bottom-centered and flips
+    // only when dir <= 0; Mob's constructor defaults dir to 1.
+    const flip=Number.isFinite(mob.dir)&&mob.dir<=0;
     if(flip) {
-      ctx.save();ctx.translate(mob.x+w/2,mob.y-h);ctx.scale(-1,1);
-      ctx.drawImage(image,0,0,w,h);ctx.restore();
+      ctx.save();ctx.translate(mob.x,mob.y-h);ctx.scale(-1,1);
+      ctx.drawImage(image,-w/2,0,w,h);ctx.restore();
     } else ctx.drawImage(image,mob.x-w/2,mob.y-h,w,h);
     return true;
   }
