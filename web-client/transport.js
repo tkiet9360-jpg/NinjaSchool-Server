@@ -169,6 +169,20 @@
         catch (error) { this.emit("error", { message: "Could not decode chat message: " + error.message }); }
         return;
       }
+      if (packet.command === P.CMD.PLAYER_ATTACK_NPC) {
+        try {
+          if (!root.NinjaSchoolData?.parsePlayerAttackNpc) throw new Error("Player attack decoder unavailable");
+          this.emit("player-attack-npc", root.NinjaSchoolData.parsePlayerAttackNpc(packet.payload));
+        } catch (error) { this.emit("error", { message: "Could not decode player attack on monsters: " + error.message }); }
+        return;
+      }
+      if (packet.command === P.CMD.PLAYER_ATTACK_PLAYER) {
+        try {
+          if (!root.NinjaSchoolData?.parsePlayerAttackPlayer) throw new Error("Player attack decoder unavailable");
+          this.emit("player-attack-player", root.NinjaSchoolData.parsePlayerAttackPlayer(packet.payload));
+        } catch (error) { this.emit("error", { message: "Could not decode player-vs-player attack: " + error.message }); }
+        return;
+      }
       if (packet.command === 3) {
         try {
           if (!root.NinjaSchoolData) throw new Error('Player decoder unavailable');
