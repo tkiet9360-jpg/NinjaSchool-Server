@@ -16,3 +16,22 @@
 .target-panel{width:min(960px,100%);margin:0 auto;flex:none;padding:7px 9px;border:1px solid #39475e;border-radius:10px;background:#121c2b;display:flex;align-items:center;gap:8px;min-width:0}.target-panel[hidden]{display:none}.target-panel>strong{flex:none;font-size:10px;color:#e8c778}.mob-targets{display:flex;gap:5px;overflow-x:auto;min-width:0;flex:1}.mob-targets button,.target-panel>button{flex:none;min-height:32px;padding:5px 9px;border:1px solid #65738a;border-radius:8px;background:#26364d;color:#f4f7fc;font-size:10px;font-weight:700}.mob-targets button.selected{border-color:#e9bd61;background:#6d4c26}.target-panel>button{background:#a34c3e;border-color:#e8a36c}.target-panel>button:disabled{opacity:.5}
 
 .hud[hidden]{display:none}
+
+/* Main title menu */
+.main-menu{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 28%,#314e67 0,#15263b 48%,#090f1a 100%);overflow:auto}
+.main-menu:before,.main-menu:after{content:"";position:absolute;pointer-events:none;border:1px solid #d9b66a35;border-radius:50%;width:min(86vw,620px);aspect-ratio:1}
+.main-menu:after{width:min(68vw,470px);border-color:#d9b66a20}
+.menu-panel{position:relative;z-index:1;width:min(440px,94vw);padding:clamp(22px,5vw,34px);border:1px solid #d8b76d88;border-radius:22px;background:linear-gradient(155deg,#1d3149f5,#0d1728f7);box-shadow:0 24px 80px #000a;text-align:center}
+.menu-mark{font-size:10px;font-weight:900;letter-spacing:3px;color:#e9c878}
+.menu-panel h1{margin:10px 0 2px;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:950;letter-spacing:1px;color:#fff0c7;text-shadow:0 3px 0 #81502e,0 8px 24px #0009}
+.menu-version{margin:8px 0 12px;font-size:10px;letter-spacing:2px;color:#a9bdd2}
+.menu-emblem{display:grid;place-items:center;width:76px;height:76px;margin:16px auto 22px;border:1px solid #d9b66a;border-radius:50%;color:#f3d58d;font-size:42px;background:linear-gradient(145deg,#2d4962,#111d30);box-shadow:0 0 30px #d7ad5540,inset 0 0 18px #d7ad5522}
+.menu-panel button{display:block;width:min(290px,100%);min-height:48px;margin:10px auto 0;border-radius:11px;font-weight:900;letter-spacing:1px}
+.menu-primary{border:1px solid #f0d28d;background:linear-gradient(#e3bb68,#a56d32);color:#21170c;box-shadow:inset 0 1px #fff8,0 5px 16px #0005}
+.menu-secondary{border:1px solid #6d829b;background:#20344d;color:#f0e5ce}
+.menu-guide{margin:14px auto 0;padding:13px;border:1px solid #536982;border-radius:11px;background:#091322;color:#dce8f5;font-size:12px;line-height:1.7;text-align:left}
+.menu-guide span{color:#e9c878}
+.menu-guide[hidden]{display:none}
+.menu-status{margin-top:18px;color:#8197ae;font-size:9px;letter-spacing:1.3px}
+.main-menu.menu-hidden{display:none}
+@media(orientation:portrait){.menu-panel{padding:22px}.menu-emblem{width:62px;height:62px;font-size:34px;margin:12px auto 17px}}
