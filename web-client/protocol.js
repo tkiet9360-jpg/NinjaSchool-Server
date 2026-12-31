@@ -139,13 +139,13 @@
     encode(command, payload) { return this.xorWrite(frame(command, payload)); }
   }
 
-  function wrapNotLogin(subCommand, payload) {
+  function buildClientInfo(options) {\n    const o = options || {};\n    const p = payloadWriter()\n      .byte(o.clientType == null ? 3 : o.clientType) // GameServer.CLIENT_IPHONE\n      .byte(o.typeHD == null ? 1 : o.typeHD)\n      .bool(!!o.isGPRS)\n      .int(o.width || 960).int(o.height || 540)\n      .bool(!!o.isQwerty).bool(o.isTouch !== false)\n      .utf(o.deviceName || "iPhone Safari H5")\n      .byte(o.versionIp || 0).int(o.versionIphone || 1)\n      .byte(o.language || 0).int(o.provider || 0)\n      .utf(o.agentCode || "0").bytes();\n    return wrapNotLogin(CMD.CLIENT_INFO, p);\n  }\n\n  function buildLogin(username, password, options) {\n    const o = options || {};\n    const p = payloadWriter().utf(username).utf(password).utf(o.version || "2.20")\n      .utf(o.imei || "H5-" + (o.deviceId || "browser"))\n      .utf(o.packageName || "ninja.school.h5")\n      .utf(o.clientNumber || "h5").byte(o.serverId || 0).bytes();\n    return wrapNotLogin(CMD.LOGIN, p);\n  }\n\n  function wrapNotLogin(subCommand, payload) {
     const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
     const body = new Uint8Array(1 + p.length); body[0] = u8(subCommand); body.set(p, 1);
     return frame(CMD.NOT_LOGIN, body);
   }
 
-  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin };
+  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.NinjaSchoolProtocol = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
