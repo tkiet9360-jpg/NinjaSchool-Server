@@ -8,7 +8,7 @@
   const CMD = Object.freeze({
     LOGIN: -127, CLIENT_INFO: -125, CREATE_PLAYER: -125, SELECT_PLAYER: -126, UPDATE_VERSION: -123, UPDATE_DATA: -122, UPDATE_MAP: -121, UPDATE_SKILL: -120, UPDATE_ITEM: -119, UPDATE_VERSION_OK: -118, CLIENT_OK: -101,
     NOT_LOGIN: -29, NOT_MAP: -28, GET_SESSION_ID: -27,
-    PLAYER_MOVE: 1, CHAT_MAP: -23, SERVER_DIALOG: -26, SERVER_ALERT: -25, SERVER_MESSAGE: -24, SUB_COMMAND: -30, TELEPORT_TRAIN: 119, MAP_INFO: -18, ME_LOAD_ALL: -127
+    PLAYER_MOVE: 1, SKILL_SELECT: 41, CHAT_MAP: -23, SERVER_DIALOG: -26, SERVER_ALERT: -25, SERVER_MESSAGE: -24, SUB_COMMAND: -30, TELEPORT_TRAIN: 119, MAP_INFO: -18, ME_LOAD_ALL: -127
   });
 
   function u8(n) { return n & 255; }
@@ -177,7 +177,7 @@
   function buildClientOk() { return buildNotMap(CMD.CLIENT_OK, []); }
   // Server Player.doMove reads exactly two signed shorts (x, y).
   function buildPlayerMove(x, y) { return payloadWriter().short(x).short(y).bytes(); }
-  // ServerController routes CHAT_MAP to Player.doChatPlayer, which reads one UTF string.
+  // Player.doSkillSelect reads a single signed short skill id.\n  function buildSkillSelect(skillId) { return frame(CMD.SKILL_SELECT, payloadWriter().short(skillId).bytes()); }\n  // ServerController routes CHAT_MAP to Player.doChatPlayer, which reads one UTF string.
   function buildChatMap(message) { return frame(CMD.CHAT_MAP, payloadWriter().utf(String(message).trim()).bytes()); }
   function parseChatMap(payload) {
     const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
@@ -205,7 +205,7 @@
     return { characters, bytesRead: p, trailingBytes: b.length - p };
   }
 
-  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, buildPlayerMove, buildChatMap, parseChatMap, parseCharacterList };
+  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, buildPlayerMove, buildSkillSelect, buildChatMap, parseChatMap, parseCharacterList };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.NinjaSchoolProtocol = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
