@@ -219,6 +219,14 @@ public class GameServer {
         runSocketWebThread();
     }
 
+    private static String envRequired(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Missing required environment variable: " + name);
+        }
+        return value;
+    }
+
     public void loadConfig() {
         try (FileInputStream fileInputStream = new FileInputStream("server.properties")) {
             Properties prop = new Properties();
@@ -230,7 +238,7 @@ public class GameServer {
             limitCCU = Integer.parseInt(prop.getProperty("server.limitCCU"));
             language = Integer.parseInt(prop.getProperty("server.language"));
             timeMaintenance = LocalTime.parse(prop.getProperty("server.maintenance"), DateTimeFormatter.ofPattern("H:m"));
-            pwdCommand = prop.getProperty("server.password");
+            pwdCommand = envRequired("SERVER_PASSWORD");
             maxPlayer = Integer.parseInt(prop.getProperty("server.maxPlayer"));
             maxLevel = Integer.parseInt(prop.getProperty("server.maxLevel"));
             quickPlay = Boolean.parseBoolean(prop.getProperty("server.quickPlay"));
@@ -242,14 +250,14 @@ public class GameServer {
                 prop.getProperty("database.host"),
                 prop.getProperty("database.name"),
                 prop.getProperty("database.user"),
-                prop.getProperty("database.password"),
+                envRequired("DATABASE_PASSWORD"),
                 Integer.parseInt(prop.getProperty("database.maxPool"))
             );
             Database.createPoolWeb(
                 prop.getProperty("database2.host"),
                 prop.getProperty("database2.name"),
                 prop.getProperty("database2.user"),
-                prop.getProperty("database2.password"),
+                envRequired("DATABASE2_PASSWORD"),
                 Integer.parseInt(prop.getProperty("database2.maxPool"))
             );
             // Game config
