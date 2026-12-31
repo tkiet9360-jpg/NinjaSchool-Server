@@ -30,7 +30,7 @@ Equipped part values come from `itemBodys[slot].template.part`. An empty slot re
 - `nj_part`: big-endian signed 16-bit part count, then each part is signed 8-bit type and its frame records `imageId (signed 16-bit), dx (signed 8-bit), dy (signed 8-bit)`.
 - Part frame counts: type 0 → 8, type 1 → 18, type 2 → 10, type 3 → 2.
 
-The repository's real tables parse completely: 3,191 image records and 282 parts (types 0:102, 1:84, 2:87, 3:9), with no trailing bytes. CI asserts these counts.
+The repository's real tables parse completely: 3,191 image records and 282 parts (types 0:102, 1:84, 2:87, 3:9), with no trailing bytes. CI asserts these counts and verifies all 1,568 distinct nonnegative image IDs referenced by parts that are inside the image table have an extracted `Small{id}.png` at one of the four resolution scales. Some negative part image IDs and IDs outside the table are not bundled sprites (the original client requests those dynamically); the H5 renderer skips them until that icon-request protocol is implemented.
 
 The original client reads each image's crop from one of five large atlases. This repository also includes pre-extracted `data/xN/Small{id}.png` images, so the browser renderer can load the part frame's image ID directly at the selected resolution scale; it does not need to crop `Big0`–`Big4` in the browser.
 
@@ -38,7 +38,7 @@ The original client reads each image's crop from one of five large atlases. This
 
 The original `Char.CharInfo` contains 30 poses. Each pose has four entries in this order: head, leg, body, weapon. Each entry stores `[partFrameIndex, xOffset, yOffset]`.
 
-The H5 client now includes the complete 30-pose table and resolves each part's image ID and per-frame offsets in `web-client/sprite-data.js`. The renderer loads the corresponding original `Small{id}.png` image, selects high-resolution asset variants for device pixel ratio, mirrors left-facing sprites, and animates the five walking poses (pose indexes 2–6) while movement updates are arriving. Idle alternates between poses 0 and 1.
+The H5 client now includes the complete 30-pose table and resolves each part's image ID and per-frame offsets in `web-client/sprite-data.js`. The renderer loads the corresponding original `Small{id}.png` image, selects high-resolution asset variants for device pixel ratio, mirrors left-facing sprites using the original right-top anchor, and animates the five walking poses (pose indexes 2–6) while movement updates are arriving. Idle alternates between poses 0 and 1.
 
 This is a first pass at the original character rendering. It does not yet reproduce every original status (attack, jump, fall, hit, mount, class coat, mask, hair and weapon effects). A visual check on the live server/browser is still required.
 
