@@ -122,7 +122,13 @@
         const sub = packet.payload[0] & 255;
         if (sub === (P.CMD.ME_LOAD_ALL & 255)) {
           this.setState("in-game");
-          this.emit("player-loaded", { payload: packet.payload.slice(1) });
+          try {
+            const decoded = root.NinjaSchoolData ? root.NinjaSchoolData.parsePlayerLoad(packet.payload.slice(1)) : { payload: packet.payload.slice(1) };
+            this.emit("player-loaded", decoded);
+          } catch (error) {
+            this.emit("error", { message: "Could not decode player data: " + error.message });
+            this.emit("player-loaded", { payload: packet.payload.slice(1) });
+          }
           return;
         }
         this.emit("map-subcommand", { subCommand: sub, payload: packet.payload.slice(1) });
