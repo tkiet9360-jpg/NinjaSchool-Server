@@ -6,7 +6,7 @@
   "use strict";
 
   const CMD = Object.freeze({
-    LOGIN: -127, CLIENT_INFO: -125, UPDATE_VERSION_OK: -118,
+    LOGIN: -127, CLIENT_INFO: -125, CREATE_PLAYER: -125, SELECT_PLAYER: -126, UPDATE_VERSION: -123, UPDATE_DATA: -122, UPDATE_MAP: -121, UPDATE_SKILL: -120, UPDATE_ITEM: -119, UPDATE_VERSION_OK: -118, CLIENT_OK: -101,
     NOT_LOGIN: -29, NOT_MAP: -28, GET_SESSION_ID: -27,
     PLAYER_MOVE: 1, CHAT_MAP: -23
   });
@@ -145,7 +145,7 @@
     return frame(CMD.NOT_LOGIN, body);
   }
 
-  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin };
+  function buildNotMap(subCommand, payload) {\n    const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);\n    const body = new Uint8Array(1 + p.length); body[0] = u8(subCommand); body.set(p, 1);\n    return frame(CMD.NOT_MAP, body);\n  }\n\n  function buildSelectPlayer(playerId) { return buildNotMap(CMD.SELECT_PLAYER, payloadWriter().int(playerId).bytes()); }\n  function buildCreatePlayer(name, gender, head) { return buildNotMap(CMD.CREATE_PLAYER, payloadWriter().utf(name).byte(gender).short(head).bytes()); }\n  function buildClientOk() { return frame(CMD.CLIENT_OK, []); }\n\n  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.NinjaSchoolProtocol = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
