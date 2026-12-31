@@ -69,3 +69,9 @@ assert.equal(P.readUTF(chatDecoded.payload, 0).value, "Xin chào ninja");
 const chatReply = P.payloadWriter().int(42).utf("Chào bạn!").bytes();
 assert.deepEqual(P.parseChatMap(chatReply), { playerId: 42, message: "Chào bạn!" });
 assert.throws(() => P.parseChatMap([0, 0, 0, 1]), /Truncated/);
+
+const skillFrame = P.buildSkillSelect(321);
+const skillPacket = new P.Codec().push(skillFrame)[0];
+assert.equal(skillPacket.command, P.CMD.SKILL_SELECT);
+assert.equal(new DataView(skillPacket.payload.buffer).getInt16(0), 321);
+assert.throws(() => P.buildSkillSelect(40000), /signed 16-bit/);
