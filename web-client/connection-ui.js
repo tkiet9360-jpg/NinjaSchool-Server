@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   const status = $("netStatus"), button = $("connectBtn");
   let client = null;
+  let selectedMobIndex = -1;
   const show = (message, bad=false) => { status.textContent=message; status.style.color=bad?"#ff9d9d":"#b8e7c5"; };
   const addMessage = message => { const p=document.createElement("p");p.textContent=message;$("serverMessages").prepend(p); };
   function bind(c) {
@@ -42,6 +43,37 @@
     c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y); });
 
   }
+  function renderMobTargets(map){
+    const panel=$("targetPanel"), list=$("mobTargets"), attack=$("attackTargetBtn");
+    if(!panel || !list || !attack)return;
+    list.replaceChildren(); selectedMobIndex=-1;
+    const mobs=Array.isArray(map.mobs)?map.mobs:[];
+    mobs.forEach((mob,index)=>{
+      if(mob.disabled || mob.hp<=0)return;
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.textContent=(mob.isBoss?"BOSS ":"Quái ")+(index+1)+" • HP "+mob.hp;
+      btn.addEventListener("click",()=>{
+        selectedMobIndex=index;
+        list.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));
+        btn.classList.add("selected");
+        attack.disabled=false;
+      });
+      list.append(btn);
+      if(selectedMobIndex<0){selectedMobIndex=index;btn.classList.add("selected");}
+    });
+    panel.hidden=list.childElementCount===0;
+    attack.disabled=selectedMobIndex<0;
+    attack.textContent=selectedMobIndex<0?"KHÔNG CÓ QUÁI CÒN SỐNG":"ĐÁNH QUÁI ĐANG CHỌN";
+  }
+  $("attackTargetBtn").addEventListener("click",()=>{
+    if(!client){show("Chưa kết nối máy chủ.",true);return;}
+    if(selectedMobIndex<0){show("Hãy chọn quái còn sống trước.",true);return;}
+    try{
+      client.attackNpc([selectedMobIndex]);
+      show("Đã gửi lệnh tấn công quái số "+(selectedMobIndex+1)+".");
+    }catch(err){show(err.message,true);}
+  });
   function renderSkills(){
     const data=window.NinjaSchoolSkills, player=window.NinjaSchoolPlayer;
     if(!data || !player || !data.classes.length)return;
