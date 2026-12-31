@@ -10,6 +10,11 @@ on:
       - "nbproject/**"
       - "build.xml"
       - "lib/**"
+      - "docker/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - ".env.example"
       - ".github/workflows/h5-protocol-tests.yml"
   pull_request:
     branches: [h5-client]
@@ -53,3 +58,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ant
       - name: Compile original Java server
         run: ant -noinput clean jar
+      - name: Build Java server container
+        run: docker build --tag ninja-school-server:ci .
+      - name: Build MariaDB initialization image
+        run: docker build --tag ninja-school-mariadb:ci --file docker/mysql/Dockerfile .
+      - name: Build WebSocket bridge container
+        run: docker build --tag ninja-school-bridge:ci websocket-bridge
