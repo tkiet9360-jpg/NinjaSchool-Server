@@ -29,3 +29,8 @@ The browser must use `wss://` when the H5 page is served over HTTPS. The gateway
 ## Protocol work still required
 
 The original server's `Message` framing and `Session` encryption/key handshake must be implemented by the H5 client before real login/gameplay works. Do not send JSON movement messages to the game TCP socket. The bridge intentionally passes raw binary data unchanged.
+
+
+## Two-player test mode
+
+Open the service root URL in two browser sessions. Enter the same room code and different display names, then tap **Vào phòng 2 người**. The `/test` WebSocket room relays player positions and is capped at two players per room. This is a network synchronization test only; it is not yet connected to the Java game's login or world state. The free Render instance may sleep when idle and take time to wake.
