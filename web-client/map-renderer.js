@@ -98,7 +98,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       const tryScale=()=>{
         if(entry.scaleIndex>=scales.length){entry.loading=false;if(!entry.frames.length)world.npcImages.set(templateId,null);draw();return;}
         const scale=scales[entry.scaleIndex++];
-        image.onload=()=>{entry.frames.push(image);entry.scaleIndex=0;entry.frameIndex++;loadFrame();draw();};
+        image.onload=()=>{image.__ninjaScale=scale;entry.frames.push(image);entry.scaleIndex=0;entry.frameIndex++;loadFrame();draw();};
         image.onerror=tryScale;
         image.src='../data/npcX'+scale+'/'+templateId+'/'+entry.frameIndex+'.png';
       };
@@ -140,7 +140,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
         const frames=entry && entry.frames;
         if(frames && frames.length){
           const frame=frames[Math.floor(Date.now()/220)%frames.length];
-          const h=frame.naturalHeight||frame.height,w=frame.naturalWidth||frame.width;
+          const factor=frame.__ninjaScale||1,h=(frame.naturalHeight||frame.height)/factor,w=(frame.naturalWidth||frame.width)/factor;
           ctx.drawImage(frame,o.x-w/2,o.y-h+5,w,h);
           if(frames.length>1)hasAnimatedNpc=true;
         } else marker(o.x,o.y,"#70c6f2","NPC "+o.templateId,7);
