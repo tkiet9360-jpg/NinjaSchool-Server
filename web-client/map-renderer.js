@@ -24,7 +24,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const canvas = typeof document !== "undefined" ? document.getElementById("game") : null;
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, players:new Map(), npcImages:new Map(), treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
+  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, players:new Map(), npcImages:new Map(), animating:false, treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
@@ -91,23 +91,25 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   function requestNpcImage(templateId){
     if(!Number.isInteger(templateId)||templateId<0||templateId>255)return null;
     if(world.npcImages.has(templateId))return world.npcImages.get(templateId);
-    const image=new Image();
+    const entry={frames:[],loading:true,scaleIndex:0,frameIndex:1};
     const scales=ninjaSchoolAssetScales(window.devicePixelRatio||1);
-    let index=0;
-    const loadNext=()=>{
-      if(index>=scales.length){world.npcImages.set(templateId,null);draw();return;}
-      const scale=scales[index++];
-      image.src="../data/npcX"+scale+"/"+templateId+"/1.png";
+    const loadFrame=()=>{
+      const image=new Image();
+      const tryScale=()=>{
+        if(entry.scaleIndex>=scales.length){entry.loading=false;if(!entry.frames.length)world.npcImages.set(templateId,null);draw();return;}
+        const scale=scales[entry.scaleIndex++];
+        image.onload=()=>{entry.frames.push(image);entry.scaleIndex=0;entry.frameIndex++;loadFrame();draw();};
+        image.onerror=tryScale;
+        image.src='../data/npcX'+scale+'/'+templateId+'/'+entry.frameIndex+'.png';
+      };
+      tryScale();
     };
-    image.onload=()=>draw();
-    image.onerror=loadNext;
-    world.npcImages.set(templateId,image);
-    loadNext();
-    return image;
+    world.npcImages.set(templateId,entry);loadFrame();return entry;
   }
   function draw() {
     if(!world.map) return false;
     const m=world.map, g=world.grid, W=canvas.width,H=canvas.height;
+    let hasAnimatedNpc=false;
     ctx.fillStyle="#17232a";ctx.fillRect(0,0,W,H);
     if(g) {
       const mapW=g.width*TILE,mapH=g.height*TILE;
@@ -134,10 +136,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       drawTreeLayer(world.treeLayers.behind);
       (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
       (m.npcs||[]).forEach(o=>{
-        const image=requestNpcImage(o.templateId);
-        if(image && image.complete && image.naturalWidth){
-          const w=image.naturalWidth,h=image.naturalHeight;
-          ctx.drawImage(image,o.x-w/2,o.y-h+5,w,h);
+        const entry=requestNpcImage(o.templateId);
+        const frames=entry && entry.frames;
+        if(frames && frames.length){
+          const frame=frames[Math.floor(Date.now()/220)%frames.length];
+          const h=frame.naturalHeight||frame.height,w=frame.naturalWidth||frame.width;
+          ctx.drawImage(frame,o.x-w/2,o.y-h+5,w,h);
+          if(frames.length>1)hasAnimatedNpc=true;
         } else marker(o.x,o.y,"#70c6f2","NPC "+o.templateId,7);
       });
       (m.mobs||[]).forEach(o=>{
@@ -171,6 +176,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
     ctx.fillText((m.displayName||m.name||"Bản đồ")+" • Khu "+m.zoneId,W/2-130,28);
     ctx.font="12px system-ui";ctx.fillStyle="#d8e2ef";
     ctx.fillText("Bản đồ máy chủ • Q: "+(m.mobs||[]).length+" • NPC: "+(m.npcs||[]).length,W/2-130,48);
+    if(hasAnimatedNpc&&!world.animating){world.animating=true;requestAnimationFrame(()=>{world.animating=false;draw();});}
     return true;
   }
   function move(dx,dy) {
