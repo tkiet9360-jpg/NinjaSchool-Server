@@ -16,6 +16,7 @@
       this.codec = new P.Codec();
       this.state = "idle";
       this.loginSent = false;
+      this.clientOkSent = false;
       this.closedByUser = false;
     }
     emit(type, detail) {
@@ -33,6 +34,7 @@
       if (this.socket && this.socket.readyState < 2) this.socket.close();
       this.codec = new P.Codec();
       this.loginSent = false;
+      this.clientOkSent = false;
       this.closedByUser = false;
       this.credentials = { username: String(credentials.username || ""), password: String(credentials.password || "") };
       this.clientOptions = clientOptions || {};
@@ -84,7 +86,13 @@
       }
       if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.UPDATE_VERSION & 255)) {
         this.setState("version-data-received");
-        this.emit("packet", { command: packet.command, subCommand: P.CMD.UPDATE_VERSION, payload: packet.payload.slice(1), label: "UPDATE_VERSION", note: "Server sent version and appearance data. The H5 client still needs to parse and acknowledge this payload." });
+        this.emit("packet", { command: packet.command, subCommand: P.CMD.UPDATE_VERSION, payload: packet.payload.slice(1), label: "UPDATE_VERSION", note: "Server version and appearance metadata received." });
+        if (!this.clientOkSent) {
+          this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildClientOk().slice(3)));
+          this.clientOkSent = true;
+          this.setState("waiting-character-list");
+          this.emit("client-ok-sent", {});
+        }
         return;
       }
       if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && root.NinjaSchoolData) {
