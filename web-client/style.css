@@ -10,3 +10,5 @@
 .controls .move button:nth-child(3){grid-column:2;grid-row:2}
 .controls .move button:nth-child(4){grid-column:3;grid-row:2}
 @media(max-width:520px){.controls .move{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,36px);gap:3px}.controls .move button{width:42px;height:36px}}
+
+.create-character{margin-top:12px;padding-top:10px;border-top:1px solid #39475e}.create-character>strong{display:block;margin-bottom:8px}.create-character label{margin-top:7px}.create-character select{min-height:42px;padding:8px;border:1px solid #52627a;border-radius:8px;background:#0c1421;color:#fff;font:14px system-ui}.create-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.create-character button{margin-top:9px}@media(max-width:520px){.create-fields{grid-template-columns:1fr 1fr}}
