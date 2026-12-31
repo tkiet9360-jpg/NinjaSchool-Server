@@ -24,7 +24,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const canvas = typeof document !== "undefined" ? document.getElementById("game") : null;
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, players:new Map(), treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
+  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, players:new Map(), npcImages:new Map(), treeImages:new Map(), treeLayers:{behind:[],middle:[],top:[]} };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
@@ -88,6 +88,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
     ctx.font="11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#101522";
     ctx.strokeText(label,x,y-r-5);ctx.fillStyle="#fff";ctx.fillText(label,x,y-r-5);
   }
+  function requestNpcImage(templateId){
+    if(!Number.isInteger(templateId)||templateId<0||templateId>255)return null;
+    if(world.npcImages.has(templateId))return world.npcImages.get(templateId);
+    const image=new Image();
+    image.onload=()=>draw();
+    image.onerror=()=>{world.npcImages.set(templateId,null);};
+    image.src="../data/npcX1/"+templateId+"/1.png";
+    world.npcImages.set(templateId,image);
+    return image;
+  }
   function draw() {
     if(!world.map) return false;
     const m=world.map, g=world.grid, W=canvas.width,H=canvas.height;
@@ -116,7 +126,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       }
       drawTreeLayer(world.treeLayers.behind);
       (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
-      (m.npcs||[]).forEach(o=>marker(o.x,o.y,"#70c6f2","NPC",7));
+      (m.npcs||[]).forEach(o=>{
+        const image=requestNpcImage(o.templateId);
+        if(image && image.complete && image.naturalWidth){
+          const w=image.naturalWidth,h=image.naturalHeight;
+          ctx.drawImage(image,o.x-w/2,o.y-h+5,w,h);
+        } else marker(o.x,o.y,"#70c6f2","NPC "+o.templateId,7);
+      });
       (m.mobs||[]).forEach(o=>{
         if(o.disabled || o.hp<=0)return;
         const x=o.x,y=o.y;
