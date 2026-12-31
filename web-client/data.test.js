@@ -4,7 +4,7 @@ const D=require("./data.js");
 const w=P.payloadWriter;
 const data=w().byte(P.CMD.UPDATE_DATA).byte(7);
 for(const blob of [[1,2],[3],[4,5,6],[7],[8,9]]) data.int(blob.length).raw(blob);
-data.byte(1).byte(2).byte(10).byte(20).byte(2).long(100n).long(200n);
+data.byte(1).byte(2).byte(10).byte(20).byte(30).byte(40).byte(2).long(100n).long(200n);
 for(let i=0;i<10;i++)data.byte(2).int(i+1).int(i+2);
 data.byte(1).byte(4).byte(2).utf("Spark").short(99);
 const pd=D.parseData(data.bytes());
