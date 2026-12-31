@@ -57,6 +57,11 @@ assert.deepEqual(oldMob.imageInfo,[{id:0,x:10,y:20,width:30,height:40}]);
 assert.deepEqual(oldMob.frames,[[{dx:-3,dy:5,imageInfoId:0}]]);
 assert.equal(oldMob.trailingBytes,0);
 
+const sharedImageMob = D.parseMobTemplate(w().short(98).byte(0).byte(5).int(2).raw([7,8]).bool(false).int(0).bytes());
+assert.equal(sharedImageMob.images.length,3);
+assert.equal(sharedImageMob.images[0],sharedImageMob.images[1]);
+assert.equal(sharedImageMob.trailingBytes,0);
+
 const newMobPacket = w().short(240).byte(1).byte(1).int(2).raw([8,9]).bool(false)
  .int(1).byte(1).byte(0).byte(11).byte(12).byte(13).byte(14)
  .short(1).byte(1).short(-4).short(6).byte(0).byte(1).byte(0)
