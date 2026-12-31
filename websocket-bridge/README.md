@@ -1,35 +1,39 @@
-# Ninja School WebSocket bridge
+# Ninja School WebSocket-to-TCP bridge
 
-This service is a **transport bridge only**. It accepts binary WebSocket frames at `/game` and forwards their bytes to the Java server's raw TCP gameplay port; bytes received from TCP are sent back as binary WebSocket messages. It does not decode, modify, or reimplement the game protocol.
+This Node.js service proxies **binary WebSocket frames** to the Java game's raw TCP socket. It does not implement game logic, authentication, accounts, or matchmaking.
 
-## Environment
+## Configuration
 
-| Variable | Required | Default | Meaning |
-|---|---:|---:|---|
-| `TCP_HOST` | yes | — | Private hostname/IP of the Java game server |
-| `TCP_PORT` | no | `14444` | Java gameplay TCP port |
-| `PORT` | no | `8080` | HTTP/WebSocket listener |
-| `WS_PATH` | no | `/game` | WebSocket endpoint path |
-| `ALLOWED_ORIGINS` | recommended | empty | Comma-separated exact browser origins |
-| `MAX_CONNECTIONS` | no | `100` | Concurrent WebSocket cap |
-| `MAX_BUFFER_BYTES` | no | `1048576` | Backpressure cutoff |
+Required:
+- `TCP_HOST`: reachable private hostname/IP of the Java game server.
 
-Health check: `GET /health`.
+Optional:
+- `TCP_PORT`: Java game TCP port (default `14444`).
+- `PORT`: HTTP/WebSocket listener port (default `8080`).
+- `WS_PATH`: WebSocket path (default `/game`).
+- `ALLOWED_ORIGINS`: comma-separated exact browser origins. Set this to the deployed H5 site's origin.
+- `MAX_CONNECTIONS`: concurrent WebSocket limit (default `100`).
+- `MAX_BUFFER_BYTES`: backpressure threshold (default `1048576`).
 
-## Important network requirement
+## Endpoints
 
-The Java server must be running and reachable from this bridge over a private network. Do not set `TCP_HOST` to the bridge itself. Do not expose the Java gameplay port or admin port publicly just to make the bridge work. Deploy the bridge in the same private network as the Java server where possible.
+- `GET /health`: process health only; it does **not** prove the Java game server is reachable.
+- `wss://<host>/game`: binary game transport. Deploy behind a TLS-terminating host/proxy.
 
-## Browser integration
+## Important deployment requirements
 
-Connect to `wss://YOUR-BRIDGE-HOST/game`. Send the original game packet bytes as binary WebSocket messages. Reassemble incoming binary data as a byte stream and parse the original Ninja School packet framing; WebSocket message boundaries are not guaranteed to equal game packet boundaries.
+1. Run the Java game server and this bridge on a network where the bridge can reach the Java TCP listener.
+2. Keep the Java TCP port private; do not expose it directly to the public internet.
+3. Configure `ALLOWED_ORIGINS` to the exact H5 origin. Origin filtering is not user authentication.
+4. Add an authentication/rate-limiting layer before allowing public users. The game protocol credentials are sent through the encrypted game-protocol handshake, but the bridge itself is only a byte proxy.
+5. The bridge forwards TCP byte chunks as binary WebSocket frames. The browser protocol codec must reassemble fragmented game packets.
+6. The bridge sends no synthetic "ready" payload. The browser starts the session handshake on WebSocket open and waits for the Java server's `GET_SESSION_ID` response.
 
-The bridge emits one JSON control message `{"type":"transport-ready"}` after its TCP socket connects. This is not the game's login success signal.
+## Local run
 
-## Protocol work still required
+```sh
+npm install
+TCP_HOST=127.0.0.1 TCP_PORT=14444 ALLOWED_ORIGINS=https://your-h5-site.example npm start
+```
 
-The Java server starts a session with `GET_SESSION_ID`, creates a one-byte XOR key, and then applies the key to subsequent packet bytes. The H5 client still needs a verified implementation of the complete handshake, client-info/login payloads, server response parsing, version/data loading, character selection, map and player commands. This bridge alone does not make the current canvas prototype a compatible Ninja School client.
-
-## Security
-
-The Java server must remain the authority for account authentication. Use exact allowed origins and deploy only behind TLS. Origin checks are browser-side defense-in-depth, not authentication; non-browser clients can forge Origin. Add an authenticated edge or rate limiting before exposing this bridge publicly.
+A successful `/health` response means only that this bridge process is running. End-to-end login requires a reachable, correctly configured Java server and a compatible client build.
