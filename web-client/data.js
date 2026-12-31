@@ -95,7 +95,30 @@
     return {version,options,classes,...r.done()};
   }
 
-  function parsePlayerLoad(payload) {
+
+  // TREE_MAP: image id + int-length-prefixed image bytes, then three placement layers.
+  function parseTreeMap(payload) {
+    const r = new Reader(payload);
+    const imageCount = r.u8(), images = [], seen = new Set();
+    for (let i = 0; i < imageCount; i++) {
+      const id = r.u16();
+      if (seen.has(id)) throw new Error("Duplicate TREE_MAP image id " + id);
+      seen.add(id);
+      const bytes = r.blob();
+      if (!bytes.length) throw new Error("Empty TREE_MAP image " + id);
+      images.push({ id, bytes });
+    }
+    const readLayer = () => {
+      const count = r.u8(), items = [];
+      for (let i = 0; i < count; i++) items.push({ id: r.u8(), x: r.u8(), y: r.u8() });
+      return items;
+    };
+    const behind = readLayer(), middle = readLayer(), top = readLayer();
+    const end = r.done();
+    if (end.trailingBytes) throw new Error("Unexpected trailing TREE_MAP bytes");
+    return { images, behind, middle, top, ...end };
+  }
+\n  function parsePlayerLoad(payload) {
     const r = new Reader(payload);
     const player = { playerId:r.i32(), clanName:r.utf() };
     if(player.clanName) player.clanType=r.u8();
@@ -137,6 +160,6 @@
     return {...map,...r.done()};
   }
 
-  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parseSkill});
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parseSkill,parseTreeMap});
   if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
 })(typeof globalThis!=="undefined"?globalThis:this);
