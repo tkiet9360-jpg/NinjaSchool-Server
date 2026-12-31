@@ -90,3 +90,29 @@ assert.equal(playerAttackPacket.command, P.CMD.PLAYER_ATTACK_PLAYER);
 assert.deepEqual(Array.from(playerAttackPacket.payload), [0, 1, 226, 64, 255, 255, 255, 247]);
 assert.throws(() => P.buildAttackPlayer([]), /1–20/);
 assert.throws(() => P.buildAttackPlayer([2147483648]), /signed 32-bit/);
+
+ // Server-to-browser large frames use the six-byte -32 header. Verify encrypted,
+ // fragmented delivery because TREE_MAP can contain many original PNG assets.
+ const largePayload = new Uint8Array(65001);
+ largePayload[0] = 117; largePayload[65000] = 93;
+ const largeHeader = Uint8Array.from([224, P.CMD.TREE_MAP & 255,
+   (largePayload.length >>> 24) & 255, (largePayload.length >>> 16) & 255,
+   (largePayload.length >>> 8) & 255, largePayload.length & 255]);
+ const largeWirePlain = new Uint8Array(largeHeader.length + largePayload.length);
+ largeWirePlain.set(largeHeader); largeWirePlain.set(largePayload, largeHeader.length);
+ const largeSender = new P.Codec(), largeReceiver = new P.Codec();
+ largeSender.setKey([0x35, 0x12, 0x7a]); largeReceiver.setKey([0x35, 0x12, 0x7a]);
+ const largeWire = largeSender.xorWrite(largeWirePlain);
+ assert.equal(largeReceiver.push(largeWire.slice(0, 4)).length, 0);
+ assert.equal(largeReceiver.push(largeWire.slice(4, 50000)).length, 0);
+ const largeResult = largeReceiver.push(largeWire.slice(50000));
+ assert.equal(largeResult.length, 1);
+ assert.equal(largeResult[0].command, P.CMD.TREE_MAP);
+ assert.equal(largeResult[0].payload.length, 65001);
+ assert.equal(largeResult[0].payload[0], 117);
+ assert.equal(largeResult[0].payload[65000], 93);
+
+ const plainLargeReceiver = new P.Codec();
+ const plainLargeResult = plainLargeReceiver.push(largeWirePlain);
+ assert.equal(plainLargeResult[0].command, P.CMD.TREE_MAP);
+ assert.equal(plainLargeResult[0].payload.length, 65001);
