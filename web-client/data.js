@@ -95,6 +95,32 @@
     return {version,options,classes,...r.done()};
   }
 
-  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseSkill});
+  function parseMapInfo(payload) {
+    const r = new Reader(payload);
+    const map = {
+      mapId:r.u8(), tileId:r.u8(), backgroundId:r.u8(), mapType:r.u8(),
+      name:r.utf(), zoneId:r.u8(), playerX:r.i16(), playerY:r.i16(), links:[]
+    };
+    const linkCount=r.u8();
+    for(let i=0;i<linkCount;i++) map.links.push({minX:r.i16(),minY:r.i16(),maxX:r.i16(),maxY:r.i16()});
+    const mobCount=r.u8(); map.mobs=[];
+    for(let i=0;i<mobCount;i++) map.mobs.push({
+      disabled:r.bool(),dontMove:r.bool(),onFire:r.bool(),frozen:r.bool(),winded:r.bool(),
+      templateId:r.u8(),system:r.u8(),hp:r.i32(),level:r.u8(),maxHp:r.i32(),
+      x:r.i16(),y:r.i16(),status:r.u8(),bossLevel:r.u8(),isBoss:r.bool()
+    });
+    const dummyCount=r.u8(); map.dummies=[];
+    for(let i=0;i<dummyCount;i++) map.dummies.push({name:r.utf(),x:r.i16(),y:r.i16()});
+    const npcCount=r.u8(); map.npcs=[];
+    for(let i=0;i<npcCount;i++) map.npcs.push({status:r.u8(),x:r.i16(),y:r.i16(),templateId:r.u8()});
+    const itemCount=r.u8(); map.items=[];
+    for(let i=0;i<itemCount;i++) map.items.push({id:r.i16(),templateId:r.i16(),x:r.i16(),y:r.i16()});
+    map.displayName=r.utf();
+    const standCount=r.u8(); map.standIndexes=[];
+    for(let i=0;i<standCount;i++) map.standIndexes.push(r.u8());
+    return {...map,...r.done()};
+  }
+
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parseSkill});
   if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
 })(typeof globalThis!=="undefined"?globalThis:this);
