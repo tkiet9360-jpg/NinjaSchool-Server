@@ -177,7 +177,9 @@
   function buildClientOk() { return buildNotMap(CMD.CLIENT_OK, []); }
   // Server Player.doMove reads exactly two signed shorts (x, y).
   function buildPlayerMove(x, y) { return payloadWriter().short(x).short(y).bytes(); }
-  // Player.doSkillSelect reads a single signed short skill id.\n  function buildSkillSelect(skillId) { return frame(CMD.SKILL_SELECT, payloadWriter().short(skillId).bytes()); }\n  // ServerController routes CHAT_MAP to Player.doChatPlayer, which reads one UTF string.
+  // Player.doSkillSelect reads a single signed short skill id.
+  function buildSkillSelect(skillId) { return frame(CMD.SKILL_SELECT, payloadWriter().short(skillId).bytes()); }
+  // ServerController routes CHAT_MAP to Player.doChatPlayer, which reads one UTF string.
   function buildChatMap(message) { return frame(CMD.CHAT_MAP, payloadWriter().utf(String(message).trim()).bytes()); }
   function parseChatMap(payload) {
     const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
