@@ -24,7 +24,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
   const tileImages=new Map();
   const tilePending=new Set();
-  const assetRoots=["/data/x1/Small","../data/x1/Small","./data/x1/Small"];
+  const assetRoots=["../data/x1/Small","/data/x1/Small","./data/x1/Small"];
   function requestTileImage(id){
     if(tileImages.has(id)||tilePending.has(id))return;
     tilePending.add(id);
@@ -98,8 +98,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       ctx.save();ctx.translate((W-viewW*scale)/2,(H-viewH*scale)/2);ctx.scale(scale,scale);ctx.translate(-camX,-camY);
       for(let y=0;y<g.height;y++) for(let x=0;x<g.width;x++) {
         const id=g.tiles[y*g.width+x];
-        ctx.fillStyle=palette[id%palette.length];ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
-        ctx.fillStyle="rgba(255,255,255,.055)";ctx.fillRect(x*TILE,y*TILE,TILE-1,TILE-1);
+        const px=x*TILE, py=y*TILE;
+        requestTileImage(id);
+        const tile=tileImages.get(id);
+        if(tile && tile.complete && tile.naturalWidth>0) {
+          ctx.drawImage(tile,px,py,TILE,TILE);
+        } else {
+          ctx.fillStyle=palette[id%palette.length];ctx.fillRect(px,py,TILE,TILE);
+          ctx.fillStyle="rgba(255,255,255,.055)";ctx.fillRect(px,py,TILE-1,TILE-1);
+        }
       }
       drawTreeLayer(world.treeLayers.behind);
       (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
