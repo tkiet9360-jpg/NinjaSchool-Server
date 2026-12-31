@@ -118,6 +118,42 @@
           return;
         }
       }
+      if (packet.command === P.CMD.SUB_COMMAND && packet.payload.length > 0) {
+        const sub = packet.payload[0] & 255;
+        if (sub === (P.CMD.ME_LOAD_ALL & 255)) {
+          this.setState("in-game");
+          this.emit("player-loaded", { payload: packet.payload.slice(1) });
+          return;
+        }
+        this.emit("map-subcommand", { subCommand: sub, payload: packet.payload.slice(1) });
+        return;
+      }
+      if (packet.command === P.CMD.TELEPORT_TRAIN) {
+        if (packet.payload.length < 5) {
+          this.emit("error", { message: "Invalid TELEPORT_TRAIN packet" });
+          return;
+        }
+        const view = new DataView(packet.payload.buffer, packet.payload.byteOffset, packet.payload.byteLength);
+        const type = view.getInt8(0);
+        const detail = type >= 0
+          ? { type, playerId: view.getInt32(1), x: view.getInt16(5), y: view.getInt16(7) }
+          : { type, range: view.getInt32(1) };
+        this.emit("teleport", detail);
+        return;
+      }
+      if (packet.command === P.CMD.PLAYER_MOVE) {
+        if (packet.payload.length < 8) {
+          this.emit("error", { message: "Invalid PLAYER_MOVE packet" });
+          return;
+        }
+        const view = new DataView(packet.payload.buffer, packet.payload.byteOffset, packet.payload.byteLength);
+        this.emit("player-move", { playerId: view.getInt32(0), x: view.getInt16(4), y: view.getInt16(6) });
+        return;
+      }
+      if (packet.command === P.CMD.MAP_INFO) {
+        this.emit("map-info", { payload: packet.payload });
+        return;
+      }
       if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.SELECT_PLAYER & 255)) {
         try { this.emit("characters", P.parseCharacterList(packet.payload)); }
         catch (error) { this.emit("error", { message: "Could not parse character list: " + error.message }); }
@@ -152,6 +188,12 @@
     }
     selectCharacter(name) {
       this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildSelectPlayer(name).slice(3)));
+    }
+    moveTo(x, y) {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < -32768 || x > 32767 || y < -32768 || y > 32767) {
+        throw new RangeError("Movement coordinates must be signed 16-bit integers");
+      }
+      this.send(this.codec.encode(P.CMD.PLAYER_MOVE, P.buildPlayerMove(x, y)));
     }
     createCharacter(name, gender, head) {
       this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildCreatePlayer(name, gender, head).slice(3)));
