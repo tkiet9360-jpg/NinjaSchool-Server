@@ -36,7 +36,7 @@ The original client reads each image's crop from one of five large atlases. This
 
 ## Character pose table and current renderer
 
-The original `Char.CharInfo` contains 30 poses. Each pose has four entries in this order: head, leg, body, weapon. Each entry stores `[partFrameIndex, xOffset, yOffset]`.
+The original `Char.CharInfo` contains 30 poses. Each pose has four entries in the table order head, leg, body, weapon. Each entry stores `[partFrameIndex, xOffset, yOffset]`. The original `Char.paintPart()` draws the weapon first (behind the character), then head, leg and body; the browser renderer follows that visual layer order.
 
 The H5 client now includes the complete 30-pose table and resolves each part's image ID and per-frame offsets in `web-client/sprite-data.js`. The renderer loads the corresponding original `Small{id}.png` image, selects high-resolution asset variants for device pixel ratio, mirrors left-facing sprites using the original right-top anchor, and animates the five walking poses (pose indexes 2–6) while movement updates are arriving. Idle alternates between poses 0 and 1.
 
