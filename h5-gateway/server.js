@@ -46,7 +46,8 @@ const server = http.createServer((req, res) => {
       res.end(data);
     });
   }
-  const filePath = path.resolve(CLIENT_DIR, "." + (pathname === "/" ? "/index.html" : pathname));
+  const clientPath = pathname === "/two-player-test" ? "/two-player-test.html" : pathname;
+  const filePath = path.resolve(CLIENT_DIR, "." + (clientPath === "/" ? "/index.html" : clientPath));
   if (!filePath.startsWith(CLIENT_DIR + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
   const ext = path.extname(filePath).toLowerCase();
   const types = {
