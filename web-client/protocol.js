@@ -1,0 +1,151 @@
+/* Ninja School H5 protocol primitives.
+ * Ported from Message.java, Session.java and ServerController.java.
+ * This file handles framing/encoding only; it does not implement the full game state.
+ */
+(function (root) {
+  "use strict";
+
+  const CMD = Object.freeze({
+    LOGIN: -127, CLIENT_INFO: -125, UPDATE_VERSION_OK: -118,
+    NOT_LOGIN: -29, NOT_MAP: -28, GET_SESSION_ID: -27,
+    PLAYER_MOVE: 1, CHAT_MAP: -23
+  });
+
+  function u8(n) { return n & 255; }
+  function signed(n) { return (n & 128) ? n - 256 : n; }
+
+  // java.io.DataOutputStream.writeUTF: modified UTF-8 over UTF-16 code units.
+  function writeUTF(value) {
+    const s = String(value);
+    const bytes = [];
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 1 && c <= 0x7f) bytes.push(c);
+      else if (c <= 0x7ff) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    if (bytes.length > 65535) throw new RangeError("Java UTF field exceeds 65535 bytes");
+    return [bytes.length >> 8, bytes.length & 255, ...bytes];
+  }
+
+  function readUTF(bytes, offset) {
+    const len = (bytes[offset] << 8) | bytes[offset + 1];
+    const end = offset + 2 + len;
+    if (end > bytes.length) throw new RangeError("Truncated Java UTF field");
+    let out = "";
+    for (let i = offset + 2; i < end;) {
+      const a = bytes[i++];
+      if ((a & 0x80) === 0) out += String.fromCharCode(a);
+      else if ((a & 0xe0) === 0xc0) {
+        if (i >= end) throw new RangeError("Invalid modified UTF-8");
+        out += String.fromCharCode(((a & 0x1f) << 6) | (bytes[i++] & 0x3f));
+      } else if ((a & 0xf0) === 0xe0) {
+        if (i + 1 >= end) throw new RangeError("Invalid modified UTF-8");
+        out += String.fromCharCode(((a & 0x0f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f));
+      } else throw new Error("Invalid modified UTF-8 lead byte");
+    }
+    return { value: out, nextOffset: end };
+  }
+
+  function payloadWriter() {
+    const a = [];
+    return {
+      byte(v) { a.push(u8(v)); return this; },
+      bool(v) { a.push(v ? 1 : 0); return this; },
+      short(v) { a.push((v >>> 8) & 255, v & 255); return this; },
+      int(v) { a.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); return this; },
+      utf(v) { a.push(...writeUTF(v)); return this; },
+      raw(v) { a.push(...v); return this; },
+      bytes() { return Uint8Array.from(a); }
+    };
+  }
+
+  function frame(command, payload) {
+    const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
+    if (p.length > 65000) {
+      // The Java writer emits marker -32 + command + signed 32-bit length.
+      const out = new Uint8Array(6 + p.length);
+      const d = new DataView(out.buffer);
+      out[0] = 0xe0; out[1] = u8(command); d.setInt32(2, p.length);
+      out.set(p, 6);
+      return out;
+    }
+    const out = new Uint8Array(3 + p.length);
+    out[0] = u8(command); out[1] = (p.length >>> 8) & 255; out[2] = p.length & 255;
+    out.set(p, 3);
+    return out;
+  }
+
+  class Codec {
+    constructor() { this.key = null; this.readCursor = 0; this.writeCursor = 0; this.buffer = new Uint8Array(0); }
+    setKey(keyBytes) {
+      this.key = Uint8Array.from(keyBytes);
+      if (!this.key.length) throw new Error("Empty session key");
+      this.readCursor = 0; this.writeCursor = 0;
+    }
+    xorRead(bytes) {
+      if (!this.key) return Uint8Array.from(bytes);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        out[i] = bytes[i] ^ this.key[this.readCursor];
+        this.readCursor = (this.readCursor + 1) % this.key.length;
+      }
+      return out;
+    }
+    xorWrite(bytes) {
+      if (!this.key) return Uint8Array.from(bytes);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        out[i] = bytes[i] ^ this.key[this.writeCursor];
+        this.writeCursor = (this.writeCursor + 1) % this.key.length;
+      }
+      return out;
+    }
+    push(chunk) {
+      const incoming = chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+      const joined = new Uint8Array(this.buffer.length + incoming.length);
+      joined.set(this.buffer); joined.set(incoming, this.buffer.length); this.buffer = joined;
+      const messages = [];
+      while (this.buffer.length) {
+        const keyed = !!this.key;
+        // Do not advance the XOR cursor until an entire frame is available.
+        const headerSize = keyed ? 3 : 3;
+        if (this.buffer.length < headerSize) break;
+        let cmd, size, header;
+        if (!keyed) {
+          cmd = signed(this.buffer[0]); size = (this.buffer[1] << 8) | this.buffer[2]; header = 3;
+        } else {
+          const saved = this.readCursor;
+          const h = this.xorRead(this.buffer.subarray(0, 3));
+          cmd = signed(h[0]);
+          if (cmd === -31) {
+            // Legacy Session.readMessage special case reads a 2-byte signed size.
+            size = (h[1] << 8) | h[2]; header = 3;
+          } else {
+            size = (h[1] << 8) | h[2]; header = 3;
+          }
+          this.readCursor = saved;
+        }
+        if (this.buffer.length < header + size) break;
+        const packet = this.buffer.subarray(0, header + size);
+        this.buffer = this.buffer.slice(header + size);
+        let decoded;
+        if (keyed) decoded = this.xorRead(packet);
+        else decoded = Uint8Array.from(packet);
+        messages.push({ command: signed(decoded[0]), payload: decoded.slice(header) });
+      }
+      return messages;
+    }
+    encode(command, payload) { return this.xorWrite(frame(command, payload)); }
+  }
+
+  function wrapNotLogin(subCommand, payload) {
+    const p = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
+    const body = new Uint8Array(1 + p.length); body[0] = u8(subCommand); body.set(p, 1);
+    return frame(CMD.NOT_LOGIN, body);
+  }
+
+  const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.NinjaSchoolProtocol = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
