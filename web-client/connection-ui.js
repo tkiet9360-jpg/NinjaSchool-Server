@@ -22,18 +22,21 @@
     });
     c.addEventListener("map-info", e => {
       const m=e.detail;
+      window.NinjaSchoolWorld?.setMap(m);
       addMessage("Bản đồ: "+m.displayName+" • khu "+m.zoneId+" • quái "+m.mobs.length+" • NPC "+m.npcs.length+" • vật phẩm "+m.items.length);
       show("Đã nhận bản đồ "+m.displayName+" từ máy chủ.");
     });
     c.addEventListener("teleport", e => addMessage("Dịch chuyển nhân vật • tọa độ "+(e.detail.x??"—")+", "+(e.detail.y??"—")));
-    c.addEventListener("player-move", e => addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y));
+    c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y); });
 
   }
   button.addEventListener("click",()=>{
     if(client) client.close();
     const url=$("bridgeUrl").value.trim(),username=$("username").value.trim(),password=$("password").value;
     try{
-      client=new window.NinjaSchoolTransport({url});bind(client);
+      client=new window.NinjaSchoolTransport({url});
+      window.NinjaSchoolWorld?.setClient(client);
+      bind(client);
       client.connect({username,password},{clientType:3,typeHD:1,width:960,height:540,isTouch:true,deviceName:"iPhone Safari H5",version:"2.20",versionIphone:1,language:0});
       show("Đang kết nối cầu nối WSS…");
     }catch(err){show(err.message,true);}
