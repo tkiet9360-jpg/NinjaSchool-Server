@@ -177,6 +177,17 @@
   function buildClientOk() { return buildNotMap(CMD.CLIENT_OK, []); }
   // Server Player.doMove reads exactly two signed shorts (x, y).
   function buildPlayerMove(x, y) { return payloadWriter().short(x).short(y).bytes(); }
+  // ServerController routes CHAT_MAP to Player.doChatPlayer, which reads one UTF string.
+  function buildChatMap(message) { return frame(CMD.CHAT_MAP, payloadWriter().utf(String(message).trim()).bytes()); }
+  function parseChatMap(payload) {
+    const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
+    if (b.length <  6) throw new RangeError("Truncated CHAT_MAP response");
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const playerId = view.getInt32(0);
+    const text = readUTF(b, 4);
+    if (text.nextOffset !== b.length) throw new Error("Unexpected trailing CHAT_MAP bytes");
+    return { playerId, message: text.value };
+  }
 
   function parseCharacterList(payload) {
     const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
