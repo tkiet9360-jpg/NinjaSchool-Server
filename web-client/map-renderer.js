@@ -1,0 +1,83 @@
+/* Server-driven map view. Map files use the original server format:
+ * byte width, byte height, then one unsigned tile index per 24px cell.
+ * Tile artwork atlas slicing is not implemented yet; terrain cells are clearly
+ * rendered as a diagnostic layer while mobs/NPCs/items use live server coords.
+ */
+(() => {
+  "use strict";
+  const canvas = document.getElementById("game");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0, cameraX:0 };
+  const TILE=24;
+  const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
+  function loadMap(id) {
+    const paths=["../data/map/"+id,"/data/map/"+id,"./data/map/"+id];
+    const tryPath=async i=>{
+      if(i>=paths.length) throw new Error("Không tải được dữ liệu địa hình data/map/"+id);
+      try {
+        const response=await fetch(paths[i],{cache:"force-cache"});
+        if(!response.ok) throw new Error("HTTP "+response.status);
+        const bytes=new Uint8Array(await response.arrayBuffer());
+        if(bytes.length<3) throw new Error("Tệp bản đồ không hợp lệ");
+        const width=bytes[0],height=bytes[1];
+        if(!width||!height||bytes.length<2+width*height) throw new Error("Kích thước bản đồ không khớp");
+        return {width,height,tiles:bytes.slice(2,2+width*height)};
+      } catch(e) { if(i===paths.length-1) throw e; return tryPath(i+1); }
+    };
+    return tryPath(0);
+  }
+  function setMap(info) {
+    world.map=info; world.player={x:info.playerX||0,y:info.playerY||0};
+    loadMap(info.mapId).then(grid=>{ if(world.map===info) world.grid=grid; })
+      .catch(err=>{world.grid=null; console.warn("[NinjaSchoolWorld]",err.message);});
+  }
+  function marker(x,y,color,label,r=7) {
+    ctx.fillStyle="#101522";ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    ctx.font="11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#101522";
+    ctx.strokeText(label,x,y-r-5);ctx.fillStyle="#fff";ctx.fillText(label,x,y-r-5);
+  }
+  function draw() {
+    if(!world.map) return false;
+    const m=world.map, g=world.grid, W=canvas.width,H=canvas.height;
+    ctx.fillStyle="#17232a";ctx.fillRect(0,0,W,H);
+    if(g) {
+      const mapW=g.width*TILE,mapH=g.height*TILE;
+      const scale=Math.min(W/mapW,H/mapH,1.65);
+      const viewW=W/scale,viewH=H/scale;
+      const camX=Math.max(0,Math.min(mapW-viewW,world.player.x-viewW/2));
+      const camY=Math.max(0,Math.min(mapH-viewH,world.player.y-viewH/2));
+      ctx.save();ctx.translate((W-viewW*scale)/2,(H-viewH*scale)/2);ctx.scale(scale,scale);ctx.translate(-camX,-camY);
+      for(let y=0;y<g.height;y++) for(let x=0;x<g.width;x++) {
+        const id=g.tiles[y*g.width+x];
+        ctx.fillStyle=palette[id%palette.length];ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+        ctx.fillStyle="rgba(255,255,255,.055)";ctx.fillRect(x*TILE,y*TILE,TILE-1,TILE-1);
+      }
+      (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
+      (m.npcs||[]).forEach(o=>marker(o.x,o.y,"#70c6f2","NPC",7));
+      (m.mobs||[]).forEach((o,i)=>marker(o.x,o.y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7));
+      (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
+      marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      ctx.restore();
+    } else {
+      ctx.fillStyle="#fff";ctx.font="bold 22px system-ui";ctx.textAlign="center";
+      ctx.fillText("ĐANG TẢI ĐỊA HÌNH BẢN ĐỒ…",W/2,H/2);
+    }
+    ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="bold 16px system-ui";
+    ctx.fillText((m.displayName||m.name||"Bản đồ")+" • Khu "+m.zoneId,W/2-130,28);
+    ctx.font="12px system-ui";ctx.fillStyle="#d8e2ef";
+    ctx.fillText("Bản đồ máy chủ • Q: "+(m.mobs||[]).length+" • NPC: "+(m.npcs||[]).length,W/2-130,48);
+    return true;
+  }
+  function move(dx) {
+    if(!world.map) return false;
+    const speed=4; world.player.x=Math.max(0,world.player.x+dx*speed);
+    const now=Date.now();
+    if(world.client && now-world.lastSend>90) {
+      try { world.client.moveTo(Math.round(world.player.x),Math.round(world.player.y)); world.lastSend=now; } catch(e) {}
+    }
+    return true;
+  }
+  window.NinjaSchoolWorld={setMap,draw,move,setClient(client){world.client=client;},setPlayerMove(p){if(world.map)world.player={x:p.x,y:p.y};}};
+})();
