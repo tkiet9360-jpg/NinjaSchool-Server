@@ -18,7 +18,7 @@
     i64() { this.need(8); const d = new DataView(this.b.buffer, this.b.byteOffset + this.p, 8); const n = d.getBigInt64(0); this.p += 8; return n; }
     utf() { const x = P.readUTF(this.b, this.p); this.p = x.nextOffset; return x.value; }
     blob() { const n = this.i32(); if (n < 0 || n > 16777216) throw new RangeError("Invalid binary blob length: " + n); this.need(n); const v = this.b.slice(this.p, this.p + n); this.p += n; return v; }
-    count8(label) { const n = this.u8(); if (n > 250) throw new RangeError("Unreasonable " + label + " count: " + n); return n; }
+    count8(label) { return this.u8(); }
     done() { return { bytesRead: this.p, trailingBytes: this.b.length - this.p }; }
   }
   function begin(payload, command) {
