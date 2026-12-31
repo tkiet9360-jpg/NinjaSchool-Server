@@ -134,3 +134,11 @@ const playerCombatReader = new P.Codec(); playerCombatReader.setKey([0x2a]);
 combatPacket = playerCombatReader.push(combatClient.socket.last)[0];
 assert.equal(combatPacket.command, P.CMD.PLAYER_ATTACK_PLAYER);
 assert.equal(new DataView(combatPacket.payload.buffer).getInt32(0), 99);
+
+const treeTransport = new Transport({ url: "wss://bridge.example/game" });
+let treeEvent;
+treeTransport.addEventListener("tree-map", e => { treeEvent = e.detail; });
+treeTransport.handlePacket({ command: P.CMD.TREE_MAP, payload: P.payloadWriter().byte(0).byte(0).byte(0).byte(0).bytes() });
+assert.deepEqual(treeEvent.behind,[]);
+assert.deepEqual(treeEvent.middle,[]);
+assert.deepEqual(treeEvent.top,[]);
