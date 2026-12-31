@@ -30,4 +30,4 @@ const result = s2.push(wire.slice(2));
 assert.equal(result.length, 1);
 assert.equal(result[0].payload[0], P.CMD.CLIENT_INFO);
 
-console.log("protocol tests passed");
+const ci = P.buildClientInfo({ width: 390, height: 844 });\nconst login = P.buildLogin("tester", "abc123");\nconst outer = new P.Codec();\nconst ciMessage = outer.push(ci)[0];\nconst loginMessage = outer.push(login)[0];\nassert.equal(ciMessage.command, P.CMD.NOT_LOGIN);\nassert.equal(ciMessage.payload[0], P.CMD.CLIENT_INFO);\nassert.equal(loginMessage.payload[0], P.CMD.LOGIN);\nassert.equal(P.readUTF(loginMessage.payload, 1).value, "tester");\n\nconsole.log("protocol tests passed");
