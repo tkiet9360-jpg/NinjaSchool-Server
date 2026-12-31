@@ -83,12 +83,9 @@ wss.on("connection", (ws) => {
 
   tcp.setNoDelay(true);
   tcp.setKeepAlive(true, 30000);
-  tcp.on("connect", () => {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: "transport-ready" }));
-    }
-  });
-
+  // Do not send an application-level "ready" frame here. The browser
+  // transport expects every binary frame to be a Java game-protocol packet;
+  // readiness is established by the server's GET_SESSION_ID response.
   // TCP is a byte stream: each chunk is forwarded as binary data. The browser
   // must reassemble the game's own packet framing across WebSocket messages.
   tcp.on("data", chunk => {
