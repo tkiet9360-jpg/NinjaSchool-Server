@@ -110,6 +110,14 @@ chatClient.addEventListener("chat", e => { receivedChat = e.detail; });
 chatClient.handlePacket({ command: P.CMD.CHAT_MAP, payload: P.payloadWriter().int(9).utf("Hello").bytes() });
 assert.deepEqual(receivedChat, { playerId: 9, message: "Hello" });
 assert.throws(() => chatClient.sendChatMap("x".repeat(51)), /50/);
+let receivedNpcAttack,receivedPlayerAttack;
+chatClient.addEventListener("player-attack-npc",e=>{receivedNpcAttack=e.detail;});
+chatClient.addEventListener("player-attack-player",e=>{receivedPlayerAttack=e.detail;});
+chatClient.handlePacket({command:P.CMD.PLAYER_ATTACK_NPC,payload:P.payloadWriter().int(44).byte(6).byte(0).byte(2).bytes()});
+assert.deepEqual(receivedNpcAttack,{playerId:44,skillId:6,mobIndexes:[0,2],bytesRead:7,trailingBytes:0});
+chatClient.handlePacket({command:P.CMD.PLAYER_ATTACK_PLAYER,payload:P.payloadWriter().int(55).byte(8).int(44).bytes()});
+assert.deepEqual(receivedPlayerAttack,{playerId:55,skillId:8,targetPlayerIds:[44],bytesRead:9,trailingBytes:0});
+
 
 const skillClient = new Transport({ url: "wss://bridge.example/game" });
 skillClient.socket = { readyState: FakeWebSocket.OPEN, send(data) { this.last = Uint8Array.from(data); } };
