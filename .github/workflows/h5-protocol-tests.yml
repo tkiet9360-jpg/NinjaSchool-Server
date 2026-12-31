@@ -28,3 +28,5 @@ jobs:
         run: node web-client/data.test.js
       - name: Test browser transport handshake
         run: node web-client/transport.test.js
+      - name: Test original binary map parser
+        run: node web-client/map-renderer.test.js
