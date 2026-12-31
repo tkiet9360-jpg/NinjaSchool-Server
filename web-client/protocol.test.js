@@ -75,3 +75,18 @@ const skillPacket = new P.Codec().push(skillFrame)[0];
 assert.equal(skillPacket.command, P.CMD.SKILL_SELECT);
 assert.equal(new DataView(skillPacket.payload.buffer).getInt16(0), 321);
 assert.throws(() => P.buildSkillSelect(40000), /signed 16-bit/);
+
+const npcAttack = P.buildAttackNpc([0, 2, 255]);
+const npcAttackPacket = new P.Codec().push(npcAttack)[0];
+assert.equal(npcAttackPacket.command, P.CMD.PLAYER_ATTACK_NPC);
+assert.deepEqual(Array.from(npcAttackPacket.payload), [0, 2, 255]);
+assert.throws(() => P.buildAttackNpc([]), /1–20/);
+assert.throws(() => P.buildAttackNpc([256]), /unsigned byte/);
+assert.throws(() => P.buildAttackNpc([1, 1]), /Duplicate/);
+
+const playerAttack = P.buildAttackPlayer([123456, -9]);
+const playerAttackPacket = new P.Codec().push(playerAttack)[0];
+assert.equal(playerAttackPacket.command, P.CMD.PLAYER_ATTACK_PLAYER);
+assert.deepEqual(Array.from(playerAttackPacket.payload), [0, 1, 226, 64, 255, 255, 255, 247]);
+assert.throws(() => P.buildAttackPlayer([]), /1–20/);
+assert.throws(() => P.buildAttackPlayer([2147483648]), /signed 32-bit/);
