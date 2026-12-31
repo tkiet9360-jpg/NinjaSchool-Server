@@ -4,6 +4,7 @@ on:
     branches: [h5-client]
     paths:
       - "web-client/**"
+      - "websocket-bridge/**"
       - ".github/workflows/h5-protocol-tests.yml"
   pull_request:
     branches: [h5-client]
