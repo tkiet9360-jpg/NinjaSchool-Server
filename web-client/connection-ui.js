@@ -40,7 +40,11 @@
     ["data","items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
     c.addEventListener("player-add", e => {
       const p=e.detail;
+      window.NinjaSchoolWorld?.setPlayerAppearance(p);
       if(p.isMainchar && $("hudLevel")) $("hudLevel").textContent="LV. "+(p.level ?? "—");
+    });
+    c.addEventListener("player-remove", e => {
+      window.NinjaSchoolWorld?.removePlayer(e.detail.playerId);
     });
     c.addEventListener("player-loaded", e => {
       const p=e.detail;
