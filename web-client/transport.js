@@ -82,9 +82,14 @@
         this.emit("login-sent", {});
         return;
       }
-      if (packet.command === P.CMD.UPDATE_VERSION) {
+      if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.UPDATE_VERSION & 255)) {
         this.setState("version-data-received");
-        this.emit("packet", { command: packet.command, payload: packet.payload, label: "UPDATE_VERSION", note: "Server sent version and appearance data. The H5 client still needs to parse and acknowledge this payload." });
+        this.emit("packet", { command: packet.command, subCommand: P.CMD.UPDATE_VERSION, payload: packet.payload.slice(1), label: "UPDATE_VERSION", note: "Server sent version and appearance data. The H5 client still needs to parse and acknowledge this payload." });
+        return;
+      }
+      if (packet.command === P.CMD.NOT_MAP && packet.payload.length > 0 && (packet.payload[0] & 255) === (P.CMD.SELECT_PLAYER & 255)) {
+        try { this.emit("characters", P.parseCharacterList(packet.payload)); }
+        catch (error) { this.emit("error", { message: "Could not parse character list: " + error.message }); }
         return;
       }
       if (packet.command === P.CMD.SERVER_DIALOG || packet.command === P.CMD.SERVER_MESSAGE || packet.command === P.CMD.SERVER_ALERT) {
@@ -97,7 +102,7 @@
     }
     sendClientOk() {
       if (!this.loginSent) throw new Error("Login has not been sent");
-      this.send(this.codec.encode(P.CMD.CLIENT_OK, []));
+      this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildClientOk().slice(3)));
     }
     selectCharacter(name) {
       this.send(this.codec.encode(P.CMD.NOT_MAP, P.buildSelectPlayer(name).slice(3)));
