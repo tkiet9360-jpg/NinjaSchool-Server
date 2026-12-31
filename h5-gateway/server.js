@@ -20,6 +20,7 @@ let active = 0;
 const rooms = new Map();
 const TEST_ROOM_LIMIT = 2;
 const CLIENT_DIR = path.resolve(__dirname, "../h5-client");
+const DATA_DIR = path.resolve(__dirname, "../data");
 
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
@@ -31,7 +32,19 @@ const server = http.createServer((req, res) => {
       testRooms: rooms.size, testPlayers: [...rooms.values()].reduce((n, r) => n + r.size, 0)
     }));
   }
-  const pathname = new URL(req.url, "http://localhost").pathname;
+  const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  if (pathname.startsWith("/data/")) {
+    const filePath = path.resolve(DATA_DIR, "." + pathname.slice(5));
+    if (!filePath.startsWith(DATA_DIR + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
+    const ext = path.extname(filePath).toLowerCase();
+    const types = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
+    if (!types[ext]) { res.writeHead(404); return res.end("Not found"); }
+    return fs.readFile(filePath, (err, data) => {
+      if (err) { res.writeHead(404); return res.end("Asset not found"); }
+      res.writeHead(200, { "content-type": types[ext], "cache-control": "public, max-age=86400" });
+      res.end(data);
+    });
+  }
   const files = { "/": "index.html", "/index.html": "index.html", "/protocol.js": "protocol.js" };
   const filename = files[pathname];
   if (!filename) { res.writeHead(404); return res.end("Not found"); }
