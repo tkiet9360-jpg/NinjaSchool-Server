@@ -1,6 +1,6 @@
-# Original player appearance fields (verified server source)
+# Original player appearance and sprite rendering
 
-This note records only the appearance semantics confirmed in the Java server source. It does **not** claim that the binary `nj_image` / `nj_part` tables have been decoded.
+This note distinguishes verified protocol/data formats from rendering features still awaiting a live browser check.
 
 ## Appearance packet order
 
@@ -8,60 +8,43 @@ This note records only the appearance semantics confirmed in the Java server sou
 
 1. player ID, clan name and optional clan type
 2. invisible flag, PK type, class ID, gender
-3. head part ID (equipped head slot 11 when present; otherwise the character's base `headId`)
+3. head part ID (equipped head slot 11 when present; otherwise base `headId`)
 4. name, current HP, max HP, level
 5. weapon part, body part, leg part, pet/NPC ID
-6. x/y coordinates, HP/MP buffs, effects, main-character and clone flags
+6. x/y coordinates, buffs, effects, main-character and clone flags
 
 The H5 decoder reads these into `headPart`, `weaponPart`, `bodyPart`, and `legPart`.
 
 ## Equipment slot mapping
 
-For a player using equipment, the server calls `getPartBody()` with these UI slot indexes:
+- UI slot `1` → weapon part
+- UI slot `2` → body/clothing part
+- UI slot `6` → leg/pants part
+- UI slot `11` → head part (handled separately; falls back to base `headId`)
 
-- `1` → weapon part
-- `2` → body/clothing part
-- `6` → leg/pants part
-- `11` → head part (handled separately; falls back to base `headId`)
+Equipped part values come from `itemBodys[slot].template.part`. An empty slot returns `-1`. Normal characters without a clone use base `weaponId`, `bodyId`, and `legId`.
 
-Each equipped part value comes from `itemBodys[slot].template.part`. An empty slot returns `-1`.
+## Binary tables confirmed from the original client
 
-For a normal player character without a clone, the server instead sends the base `weaponId`, `bodyId`, and `legId`, and pet/NPC ID `-1`.
+- `nj_image`: big-endian signed 16-bit record count, then each record is unsigned 8-bit atlas index plus four big-endian signed 16-bit values `x, y, width, height`.
+- `nj_part`: big-endian signed 16-bit part count, then each part is signed 8-bit type and its frame records `imageId (signed 16-bit), dx (signed 8-bit), dy (signed 8-bit)`.
+- Part frame counts: type 0 → 8, type 1 → 18, type 2 → 10, type 3 → 2.
 
-## What is not yet verified
+The repository's real tables parse completely: 3,191 image records and 282 parts (types 0:102, 1:84, 2:87, 3:9), with no trailing bytes. CI asserts these counts.
 
-- The exact record format of `data/array/nj_image` and `data/array/nj_part`.
-- How a part ID maps to image IDs, crop rectangles, offsets, and animation frames.
-- Layer order and per-frame animation timing for head/body/legs/weapons.
-- The special pet/NPC appearance IDs beyond the two cases explicitly mapped in the server.
+The original client reads each image's crop from one of five large atlases. This repository also includes pre-extracted `data/xN/Small{id}.png` images, so the browser renderer can load the part frame's image ID directly at the selected resolution scale; it does not need to crop `Big0`–`Big4` in the browser.
 
-Do not render guessed sprite crops from these tables. The binary table formats are now confirmed and decoded; retain diagnostic markers until the original pose offsets and drawing order are integrated.
+## Character pose table and current renderer
 
-## Source references in this repository
+The original `Char.CharInfo` contains 30 poses. Each pose has four entries in this order: head, leg, body, weapon. Each entry stores `[partFrameIndex, xOffset, yOffset]`.
 
-- `src/com/tgame/ninja/real/Player.java`: `sendUpdateInfoMe2Char()`, `playerLoadAll()`, and `getPartBody(int indexUI)`.
+The H5 client now includes the complete 30-pose table and resolves each part's image ID and per-frame offsets in `web-client/sprite-data.js`. The renderer loads the corresponding original `Small{id}.png` image, selects high-resolution asset variants for device pixel ratio, mirrors left-facing sprites, and animates the five walking poses (pose indexes 2–6) while movement updates are arriving. Idle alternates between poses 0 and 1.
+
+This is a first pass at the original character rendering. It does not yet reproduce every original status (attack, jump, fall, hit, mount, class coat, mask, hair and weapon effects). A visual check on the live server/browser is still required.
+
+## Source references
+
+- `src/com/tgame/ninja/real/Player.java`: `sendUpdateInfoMe2Char()`, `playerLoadAll()`, `getPartBody(int indexUI)`.
 - `web-client/data.js`: `parsePlayerAppearance()`.
-- `src/com/tgame/ninja/server/ServerController.java`: raw `dataImage` and `dataPart` blobs are sent as part of update-data; the server does not decode those tables.
-
-## Binary table formats (now decoded)
-
-The original J2ME-derived client source in `Phong940253/ninja-school-unity-decompile` confirms the record layouts used by the server's raw tables:
-
-- `nj_image`: big-endian signed 16-bit record count, then for each image: unsigned 8-bit atlas index and four big-endian signed 16-bit values `x, y, width, height`.
-- `nj_part`: big-endian signed 16-bit part count, then for each part: signed 8-bit type followed by per-frame records `imageId (signed 16-bit), dx (signed 8-bit), dy (signed 8-bit)`.
-- Part type frame counts are `0 → 8`, `1 → 18`, `2 → 10`, `3 → 2`.
-
-The client now parses both tables in `web-client/sprite-data.js`, validates truncation/trailing bytes, retains the decoded tables as `window.NinjaSchoolSpriteTables`, and runs synthetic decoder tests in CI. The parser has also been checked against the repository's actual binary files: `nj_image` contains 3,191 records and `nj_part` contains 282 records (types 0:102, 1:84, 2:87, 3:9), with every byte consumed and no trailing data. CI reads the real binary files and asserts those counts. Full player rendering still needs the original `CharInfo` animation/frame offsets and exact layer order integrated and tested against the live asset set.
-
-## First verified standing pose
-
-The original client `Char.CharInfo[0]` supplies the idle pose frame and offsets. The H5 client now resolves these four layers:
-
-- weapon: part frame 1, offset (-9, 45)
-- leg: part frame 1, offset (-7, 7)
-- head: part frame 0, offset (-10, 32)
-- body: part frame 1, offset (-11, 15)
-
-The layer order follows the original character paint routine (weapon, leg, head, body). Left-facing characters mirror the horizontal offsets and sprite image. `resolveStandingPose()` provides these layers, and the map renderer loads their original `data/xN/Small{id}.png` images. Movement updates set facing direction from authoritative X-coordinate changes.
-
-This is the first static idle pose only. Running, jumping, attacks, class coats, mounts, weapon effects, and the full 30-frame `CharInfo` animation table are not yet implemented. A live browser visual check is still required.
+- `src/com/tgame/ninja/server/ServerController.java`: raw `dataImage` and `dataPart` blobs in update-data.
+- Original client source: `Phong940253/ninja-school-unity-decompile`, especially `Char.cs`, `Part.cs`, and `SmallImage.cs`.
