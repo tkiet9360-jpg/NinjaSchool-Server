@@ -101,7 +101,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
         ctx.fillStyle=palette[id%palette.length];ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
         ctx.fillStyle="rgba(255,255,255,.055)";ctx.fillRect(x*TILE,y*TILE,TILE-1,TILE-1);
       }
-      drawTreeLayer(world.treeLayers.behind);\n      (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
+      drawTreeLayer(world.treeLayers.behind);
+      (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
       (m.npcs||[]).forEach(o=>marker(o.x,o.y,"#70c6f2","NPC",7));
       (m.mobs||[]).forEach(o=>{
         if(o.disabled || o.hp<=0)return;
@@ -113,7 +114,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
         ctx.fillRect(x-13,y+11,26*ratio,4);
       });
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
-      drawTreeLayer(world.treeLayers.middle);\n      marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);\n      drawTreeLayer(world.treeLayers.top);
+      drawTreeLayer(world.treeLayers.middle);
+      marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
+      drawTreeLayer(world.treeLayers.top);
       ctx.restore();
     } else {
       ctx.fillStyle="#fff";ctx.font="bold 22px system-ui";ctx.textAlign="center";
