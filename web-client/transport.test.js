@@ -71,3 +71,14 @@ serverEvents.handlePacket({ command: P.CMD.TELEPORT_TRAIN, payload: Uint8Array.f
 assert.equal(seen.teleport.range, 12);
 serverEvents.handlePacket({ command: P.CMD.PLAYER_MOVE, payload: Uint8Array.from([0, 0, 0, 7, 0, 40, 0, 80]) });
 assert.deepEqual(seen["player-move"], { playerId: 7, x: 40, y: 80 });
+
+const mapClient = new Transport({ url: "wss://bridge.example/game" });
+let mapEvent;
+mapClient.addEventListener("map-info", e => { mapEvent = e.detail; });
+const mapInfoPacket = require("./protocol.js").payloadWriter()
+ .byte(5).byte(2).byte(3).byte(1).utf("Làng Tre").byte(4).short(120).short(240)
+ .byte(0).byte(0).byte(0).byte(0).byte(0).utf("Làng Tre").byte(0).bytes();
+mapClient.handlePacket({ command: P.CMD.MAP_INFO, payload: mapInfoPacket });
+assert.equal(mapEvent.mapId, 5);
+assert.equal(mapEvent.playerX, 120);
+assert.equal(mapEvent.displayName, "Làng Tre");
