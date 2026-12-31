@@ -22,7 +22,7 @@ const TEST_ROOM_LIMIT = 2;
 const CLIENT_DIR = path.resolve(__dirname, "../h5-client");
 
 const server = http.createServer((req, res) => {
-  if (req.url === "/health" || req.url === "/") {
+  if (req.url === "/health") {
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     return res.end(JSON.stringify({
       ok: true, service: "ninja-school-h5-gateway",
@@ -31,7 +31,17 @@ const server = http.createServer((req, res) => {
       testRooms: rooms.size, testPlayers: [...rooms.values()].reduce((n, r) => n + r.size, 0)
     }));
   }
-  res.writeHead(404); res.end("Not found");
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  const files = { "/": "index.html", "/index.html": "index.html", "/protocol.js": "protocol.js" };
+  const filename = files[pathname];
+  if (!filename) { res.writeHead(404); return res.end("Not found"); }
+  const filePath = path.join(CLIENT_DIR, filename);
+  fs.readFile(filePath, (err, data) => {
+    if (err) { res.writeHead(500); return res.end("H5 client file unavailable"); }
+    const type = filename.endsWith(".js") ? "text/javascript; charset=utf-8" : "text/html; charset=utf-8";
+    res.writeHead(200, { "content-type": type, "cache-control": "no-cache" });
+    res.end(data);
+  });
 });
 
 const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024, perMessageDeflate: false });
