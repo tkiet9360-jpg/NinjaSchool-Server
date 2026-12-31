@@ -1,0 +1,24 @@
+name: H5 protocol tests
+on:
+  push:
+    branches: [h5-client]
+    paths:
+      - "web-client/**"
+      - ".github/workflows/h5-protocol-tests.yml"
+  pull_request:
+    branches: [h5-client]
+    paths:
+      - "web-client/**"
+      - ".github/workflows/h5-protocol-tests.yml"
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test framing and login primitives
+        run: node web-client/protocol.test.js
+      - name: Test server data packet decoders
+        run: node web-client/data.test.js
