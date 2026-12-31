@@ -45,7 +45,10 @@
     ctx.fillStyle="#17232a";ctx.fillRect(0,0,W,H);
     if(g) {
       const mapW=g.width*TILE,mapH=g.height*TILE;
-      const scale=Math.min(W/mapW,H/mapH,1.65);
+      // Keep a useful close-up viewport instead of shrinking the entire world
+      // to fit one screen. Small maps still fit; large maps scroll with the player.
+      const desiredScale=1.35;
+      const scale=Math.min(desiredScale,W/mapW,H/mapH);
       const viewW=W/scale,viewH=H/scale;
       const camX=Math.max(0,Math.min(mapW-viewW,world.player.x-viewW/2));
       const camY=Math.max(0,Math.min(mapH-viewH,world.player.y-viewH/2));
