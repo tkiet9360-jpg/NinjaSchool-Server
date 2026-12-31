@@ -52,3 +52,16 @@ The original J2ME-derived client source in `Phong940253/ninja-school-unity-decom
 - Part type frame counts are `0 → 8`, `1 → 18`, `2 → 10`, `3 → 2`.
 
 The client now parses both tables in `web-client/sprite-data.js`, validates truncation/trailing bytes, retains the decoded tables as `window.NinjaSchoolSpriteTables`, and runs synthetic decoder tests in CI. The parser has also been checked against the repository's actual binary files: `nj_image` contains 3,191 records and `nj_part` contains 282 records (types 0:102, 1:84, 2:87, 3:9), with every byte consumed and no trailing data. CI reads the real binary files and asserts those counts. Full player rendering still needs the original `CharInfo` animation/frame offsets and exact layer order integrated and tested against the live asset set.
+
+## First verified standing pose
+
+The original client `Char.CharInfo[0]` supplies the idle pose frame and offsets. The H5 client now resolves these four layers:
+
+- weapon: part frame 1, offset (-9, 45)
+- leg: part frame 1, offset (-7, 7)
+- head: part frame 0, offset (-10, 32)
+- body: part frame 1, offset (-11, 15)
+
+The layer order follows the original character paint routine (weapon, leg, head, body). Left-facing characters mirror the horizontal offsets and sprite image. `resolveStandingPose()` provides these layers, and the map renderer loads their original `data/xN/Small{id}.png` images. Movement updates set facing direction from authoritative X-coordinate changes.
+
+This is the first static idle pose only. Running, jumping, attacks, class coats, mounts, weapon effects, and the full 30-frame `CharInfo` animation table are not yet implemented. A live browser visual check is still required.
