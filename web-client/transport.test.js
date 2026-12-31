@@ -82,3 +82,16 @@ mapClient.handlePacket({ command: P.CMD.MAP_INFO, payload: mapInfoPacket });
 assert.equal(mapEvent.mapId, 5);
 assert.equal(mapEvent.playerX, 120);
 assert.equal(mapEvent.displayName, "Làng Tre");
+
+const playerClient = new Transport({ url: "wss://bridge.example/game" });
+let loadedPlayer;
+playerClient.addEventListener("player-loaded", e => { loadedPlayer = e.detail; });
+const playerLoadPayload = require("./protocol.js").payloadWriter()
+ .int(123).utf("").byte(4).byte(1).short(88).byte(9).utf("NinjaH5")
+ .byte(0).byte(0).int(500).int(450).int(300).int(250).long(1000n).long(900n)
+ .short(0).short(0).byte(1).short(10).short(20).short(30).int(40).int(50).short(2)
+ .byte(1).short(77).int(100).int(200).int(30).byte(20).bytes();
+playerClient.handlePacket({ command: P.CMD.SUB_COMMAND, payload: Uint8Array.from([P.CMD.ME_LOAD_ALL & 255,...playerLoadPayload]) });
+assert.equal(loadedPlayer.name,"NinjaH5");
+assert.equal(loadedPlayer.hp,450);
+assert.equal(playerClient.state,"in-game");
