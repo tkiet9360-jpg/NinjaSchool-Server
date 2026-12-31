@@ -54,6 +54,7 @@
       bool(v) { a.push(v ? 1 : 0); return this; },
       short(v) { a.push((v >>> 8) & 255, v & 255); return this; },
       int(v) { a.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); return this; },
+      long(v) { let n = BigInt(v); for (let i = 7; i >= 0; i--) { a.push(Number((n >> BigInt(i * 8)) & 255n)); } return this; },
       utf(v) { a.push(...writeUTF(v)); return this; },
       raw(v) { a.push(...v); return this; },
       bytes() { return Uint8Array.from(a); }
