@@ -179,6 +179,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
     if(!layers.length)return false;
     let rendered=0;
     for(const layer of layers){
+      // IDs beyond nj_image are server-requested dynamic icons, not bundled Small sprites.
+      if(!Number.isInteger(layer.imageId)||layer.imageId<0||layer.imageId>=tables.images.length)continue;
       let img=spriteImages.get(layer.imageId);
       if(img===undefined){requestSpriteImage(layer.imageId);continue;}
       if(!img||!img.complete||!img.naturalWidth)continue;
