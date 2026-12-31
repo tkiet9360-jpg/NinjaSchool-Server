@@ -1,55 +1,103 @@
 (() => {
+  "use strict";
   const canvas = document.getElementById("game");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const state = {x:250,y:390,vx:0,vy:0,onGround:true,face:1,attack:0,keys:new Set(),last:0};
-  const W=960,H=540, floor=438;
-  function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
-  function drawBackground(){
-    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#263c5b");g.addColorStop(1,"#a8a16f");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle="#f4d58a";ctx.beginPath();ctx.arc(790,105,48,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<5;i++){const x=i*230-40;ctx.fillStyle=i%2?"#314b51":"#405b55";ctx.beginPath();ctx.moveTo(x,390);ctx.lineTo(x+95,190+(i%2)*40);ctx.lineTo(x+190,390);ctx.fill();}
-    rounded(0,floor,W,H-floor,0,"#594b3d");ctx.fillStyle="#857052";ctx.fillRect(0,floor,W,8);
-    for(let x=0;x<W;x+=64){ctx.fillStyle="#75634a";ctx.fillRect(x,floor+22,42,3);}
-    for(let i=0;i<4;i++){let x=80+i*220;rounded(x,330,100,108,5,"#704b39");ctx.fillStyle="#a65f42";ctx.beginPath();ctx.moveTo(x-15,334);ctx.lineTo(x+50,280);ctx.lineTo(x+115,334);ctx.fill();ctx.fillStyle="#e9c27a";ctx.fillRect(x+40,370,22,42);}
+  const W = canvas.width, H = canvas.height;
+  let lastNotice = 0;
+
+  function drawWaitingScreen() {
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    gradient.addColorStop(0, "#14243a");
+    gradient.addColorStop(1, "#263d43");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    // A restrained loading scene, not a fake playable character or fabricated map.
+    ctx.fillStyle = "rgba(235, 196, 116, .12)";
+    ctx.beginPath();
+    ctx.arc(W * .78, H * .24, 76, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e8c987";
+    ctx.beginPath();
+    ctx.arc(W * .78, H * .24, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#304b4a";
+    ctx.beginPath();
+    ctx.moveTo(0, H * .72);
+    ctx.lineTo(W * .18, H * .36);
+    ctx.lineTo(W * .34, H * .72);
+    ctx.lineTo(W * .55, H * .31);
+    ctx.lineTo(W * .78, H * .72);
+    ctx.lineTo(W, H * .4);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#d9e5ed";
+    ctx.textAlign = "center";
+    ctx.font = "700 27px system-ui, sans-serif";
+    ctx.fillText("NINJA SCHOOL H5", W / 2, H * .48);
+    ctx.font = "16px system-ui, sans-serif";
+    ctx.fillStyle = "#c0d0d8";
+    ctx.fillText("Đang chờ dữ liệu bản đồ từ máy chủ", W / 2, H * .55);
+    ctx.font = "13px system-ui, sans-serif";
+    ctx.fillStyle = "#9fb3bf";
+    ctx.fillText("Kết nối WSS và đăng nhập để vào thế giới Ninja", W / 2, H * .61);
   }
-  function drawNinja(){
-    ctx.save();ctx.translate(state.x,state.y);ctx.scale(state.face,1);
-    ctx.fillStyle="#1a2027aa";ctx.beginPath();ctx.ellipse(0,4,29,8,0,0,Math.PI*2);ctx.fill();
-    rounded(-18,-47,14,45,5,"#26374c");rounded(4,-47,14,45,5,"#26374c");
-    rounded(-23,-91,46,52,9,"#294d70");
-    ctx.fillStyle="#c74a43";ctx.fillRect(-22,-86,44,9);ctx.beginPath();ctx.moveTo(18,-82);ctx.lineTo(47,-68);ctx.lineTo(19,-72);ctx.fill();
-    ctx.fillStyle="#e8b98c";ctx.beginPath();ctx.arc(0,-111,23,0,Math.PI*2);ctx.fill();
-    rounded(-24,-126,48,12,5,"#202a3b");ctx.fillStyle="#d8dce4";ctx.fillRect(-8,-123,26,4);
-    ctx.fillStyle="#17202d";ctx.fillRect(7,-112,5,3);
-    if(state.attack>0){ctx.strokeStyle="#f9df9b";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(20,-73);ctx.lineTo(64,-90);ctx.stroke();}
-    else {rounded(18,-78,31,10,5,"#e0b58c");}
-    ctx.restore();
-  }
-  function frame(t){
-    const dt=Math.min((t-state.last)/16.67||1,2);state.last=t;
-    const dirX=(state.keys.has("right")?1:0)-(state.keys.has("left")?1:0);
-    const dirY=(state.keys.has("down")?1:0)-(state.keys.has("up")?1:0);
-    state.vx=dirX*3.6;if(dirX)state.face=dirX;
-    state.x=Math.max(35,Math.min(W-35,state.x+state.vx*dt));
-    if(!state.onGround){state.vy+=.55*dt;state.y+=state.vy*dt;if(state.y>=floor){state.y=floor;state.vy=0;state.onGround=true;}}
-    if(state.attack>0)state.attack=Math.max(0,state.attack-dt);
-    ctx.clearRect(0,0,W,H);
-    if(window.NinjaSchoolWorld && window.NinjaSchoolWorld.draw()) {
-      if(dirX||dirY) window.NinjaSchoolWorld.move(dirX,dirY);
-      requestAnimationFrame(frame); return;
+
+  function frame() {
+    if (window.NinjaSchoolWorld && window.NinjaSchoolWorld.draw()) {
+      requestAnimationFrame(frame);
+      return;
     }
-    drawBackground();drawNinja();
-    ctx.fillStyle="#fff";ctx.font="bold 14px system-ui";ctx.fillText("LÀNG NINJA",28,35);
+    drawWaitingScreen();
     requestAnimationFrame(frame);
   }
-  function press(key){state.keys.add(key);if(key==="jump"&&state.onGround){state.vy=-10;state.onGround=false;}if(key==="attack")state.attack=12;}
-  function release(key){state.keys.delete(key);}
-  document.querySelectorAll("[data-key]").forEach(btn=>{
-    const key=btn.dataset.key;
-    btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);press(key);});
-    ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,e=>{e.preventDefault();release(key);}));
+
+  // Controls become meaningful only after the server supplies a real map.
+  function press(key) {
+    if (!window.NinjaSchoolWorld || !window.NinjaSchoolWorld.draw()) return;
+    if (key === "left") window.NinjaSchoolWorld.move(-1, 0);
+    else if (key === "right") window.NinjaSchoolWorld.move(1, 0);
+    else if (key === "up") window.NinjaSchoolWorld.move(0, -1);
+    else if (key === "down") window.NinjaSchoolWorld.move(0, 1);
+    else if (key === "attack") {
+      document.getElementById("attackTargetBtn")?.click();
+    }
+  }
+
+  document.querySelectorAll("[data-key]").forEach(button => {
+    const key = button.dataset.key;
+    let held = null;
+    button.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      press(key);
+      if (["left", "right", "up", "down"].includes(key)) {
+        held = window.setInterval(() => press(key), 110);
+      }
+    });
+    const stop = event => {
+      if (event) event.preventDefault();
+      if (held !== null) window.clearInterval(held);
+      held = null;
+    };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => button.addEventListener(type, stop));
   });
-  window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","z","x"].includes(e.key)){e.preventDefault();press(e.key==="ArrowLeft"?"left":e.key==="ArrowRight"?"right":e.key==="ArrowUp"?"up":e.key==="ArrowDown"?"down":e.key===" "?"jump":"attack");}});
-  window.addEventListener("keyup",e=>release(e.key==="ArrowLeft"?"left":e.key==="ArrowRight"?"right":e.key==="ArrowUp"?"up":e.key==="ArrowDown"?"down":e.key===" "?"jump":"attack"));
+
+  window.addEventListener("keydown", event => {
+    const keys = {
+      ArrowLeft: "left", ArrowRight: "right",
+      ArrowUp: "up", ArrowDown: "down",
+      z: "attack", Z: "attack", x: "jump", X: "jump"
+    };
+    const key = keys[event.key];
+    if (!key) return;
+    event.preventDefault();
+    if (key !== "jump") press(key);
+  });
   requestAnimationFrame(frame);
 })();
