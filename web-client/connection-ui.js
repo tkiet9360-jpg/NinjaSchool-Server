@@ -20,7 +20,13 @@
       if(!e.detail.characters.length){const li=document.createElement("li");li.textContent="Tài khoản chưa có nhân vật.";list.append(li);return;}
       e.detail.characters.forEach(ch=>{const li=document.createElement("li");li.textContent=ch.name+" • "+ch.className+" • cấp "+ch.level;const pick=document.createElement("button");pick.textContent="Chọn";pick.addEventListener("click",()=>{try{c.selectCharacter(ch.name);show("Đã gửi yêu cầu chọn nhân vật "+ch.name);}catch(err){show(err.message,true);}});li.append(" ",pick);list.append(li);});
     });
-    ["data","items","maps","skills"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
+    c.addEventListener("skills", e => {
+      window.NinjaSchoolSkills = e.detail;
+      addMessage("Đã nhận "+e.detail.classes.length+" bộ kỹ năng từ máy chủ.");
+      renderSkills();
+    });
+    c.addEventListener("player-loaded", e => { window.NinjaSchoolPlayer = e.detail; renderSkills(); });
+    ["data","items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
     c.addEventListener("player-loaded", e => {
       const p=e.detail;
       if(p.name) addMessage("Đã vào game: "+p.name+" • HP "+p.hp+"/"+p.hpFull+" • MP "+p.mp+"/"+p.mpFull+" • Xu "+p.xu+" • Yên "+p.yen);
@@ -35,6 +41,30 @@
     c.addEventListener("teleport", e => addMessage("Dịch chuyển nhân vật • tọa độ "+(e.detail.x??"—")+", "+(e.detail.y??"—")));
     c.addEventListener("player-move", e => { window.NinjaSchoolWorld?.setPlayerMove(e.detail); addMessage("Người chơi "+e.detail.playerId+" di chuyển: "+e.detail.x+", "+e.detail.y); });
 
+  }
+  function renderSkills(){
+    const data=window.NinjaSchoolSkills, player=window.NinjaSchoolPlayer;
+    if(!data || !player || !data.classes.length)return;
+    const cls=data.classes[player.classId] || data.classes[0];
+    if(!cls)return;
+    const panel=$("skillPanel"), buttons=$("skillButtons");
+    buttons.replaceChildren();
+    const seen=new Set();
+    cls.templates.forEach(template=>{
+      const level=template.levels[template.levels.length-1];
+      if(!level || !Number.isInteger(level.skillId) || seen.has(level.skillId))return;
+      seen.add(level.skillId);
+      const btn=document.createElement("button");
+      btn.type="button"; btn.textContent=template.name;
+      btn.title=template.description || template.name;
+      btn.addEventListener("click",()=>{
+        if(!client){show("Chưa kết nối máy chủ.",true);return;}
+        try{client.selectSkill(level.skillId);show("Đã gửi chọn kỹ năng: "+template.name);}
+        catch(err){show(err.message,true);}
+      });
+      buttons.append(btn);
+    });
+    panel.hidden=buttons.childElementCount===0;
   }
   $("chatForm").addEventListener("submit", event => {
     event.preventDefault();
