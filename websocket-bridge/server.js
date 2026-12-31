@@ -19,6 +19,18 @@ if (!TCP_HOST) {
   console.error("Missing TCP_HOST. Set it to the private address of the Java game server.");
   process.exit(1);
 }
+if (!allowedOrigins.size) {
+  console.error("Missing ALLOWED_ORIGINS. Refusing to run an unauthenticated public WebSocket-to-TCP relay.");
+  process.exit(1);
+}
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error("PORT must be a valid TCP port.");
+  process.exit(1);
+}
+if (!Number.isInteger(MAX_CONNECTIONS) || MAX_CONNECTIONS < 1 || !Number.isInteger(MAX_BUFFER) || MAX_BUFFER < 1024) {
+  console.error("MAX_CONNECTIONS and MAX_BUFFER_BYTES must be positive safe limits.");
+  process.exit(1);
+}
 if (!Number.isInteger(TCP_PORT) || TCP_PORT < 1 || TCP_PORT > 65535) {
   console.error("TCP_PORT must be a valid TCP port.");
   process.exit(1);
@@ -71,6 +83,11 @@ server.on("upgrade", (req, socket, head) => {
 wss.on("connection", (ws) => {
   const tcp = net.createConnection({ host: TCP_HOST, port: TCP_PORT });
   let closed = false;
+  let tcpConnected = false;
+  const connectTimer = setTimeout(() => {
+    if (!tcpConnected && ws.readyState === WebSocket.OPEN) ws.close(1011, "Game server connection timed out");
+    tcp.destroy();
+  }, 8000);
 
   const finish = () => {
     if (closed) return;
@@ -88,6 +105,7 @@ wss.on("connection", (ws) => {
   // readiness is established by the server's GET_SESSION_ID response.
   // TCP is a byte stream: each chunk is forwarded as binary data. The browser
   // must reassemble the game's own packet framing across WebSocket messages.
+  tcp.on("connect", () => { tcpConnected = true; clearTimeout(connectTimer); });
   tcp.on("data", chunk => {
     if (ws.readyState !== WebSocket.OPEN) return;
     if (ws.bufferedAmount > MAX_BUFFER) {
@@ -120,9 +138,10 @@ wss.on("connection", (ws) => {
   ws.on("close", () => tcp.end());
   ws.on("error", finish);
   tcp.on("error", () => {
+    clearTimeout(connectTimer);
     if (ws.readyState === WebSocket.OPEN) ws.close(1011, "Cannot reach game server");
   });
-  tcp.on("close", finish);
+  tcp.on("close", () => { clearTimeout(connectTimer); finish(); });
 });
 
 server.listen(PORT, "0.0.0.0", () => {
