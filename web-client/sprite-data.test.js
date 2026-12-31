@@ -9,7 +9,7 @@ assert.equal(images.length,2);
 assert.deepEqual(images[0],{atlas:0,x:12,y:34,width:56,height:78});
 assert.deepEqual(images[1],{atlas:3,x:90,y:120,width:24,height:32});
 assert.throws(()=>S.parseNinjaImageTable(Uint8Array.from([0,1,0])),/cắt/);
-assert.throws(()=>S.parseNinjaImageTable(Uint8Array.from([0,1,0,0,0,0,0,0,0,0])),/thừa/);
+assert.throws(()=>S.parseNinjaImageTable(Uint8Array.from([0,1,0,0,0,0,0,0,0,0,0,99])),/thừa/);
 const partBytes=[...u16(2),2,...u16(22),i8(-4),i8(5),...Array.from({length:9},(_,i)=>[...u16(i+30),i8(i-4),i8(4-i)]).flat(),0,...Array.from({length:8},(_,i)=>[...u16(i+50),i8(i),i8(-i)]).flat()];
 const parts=S.parseNinjaPartTable(Uint8Array.from(partBytes));
 assert.equal(parts.length,2);
