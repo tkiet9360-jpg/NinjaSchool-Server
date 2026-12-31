@@ -50,6 +50,8 @@ jobs:
         run: node web-client/transport.test.js
       - name: Test original binary map parser
         run: node web-client/map-renderer.test.js
+      - name: Test original Ninja School sprite tables
+        run: node web-client/sprite-data.test.js
 
   java-server-build:
     runs-on: ubuntu-latest
