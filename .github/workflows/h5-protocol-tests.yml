@@ -22,3 +22,5 @@ jobs:
         run: node web-client/protocol.test.js
       - name: Test server data packet decoders
         run: node web-client/data.test.js
+      - name: Test browser transport handshake
+        run: node web-client/transport.test.js
