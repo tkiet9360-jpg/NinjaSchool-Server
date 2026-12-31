@@ -105,7 +105,14 @@
         this.setState("sending-client-info");
         this.send(this.codec.encode(P.CMD.NOT_LOGIN, P.buildClientInfo(this.clientOptions).slice(3)));
         this.setState("waiting-login");
-        armTimer("waiting-login", "Máy chủ không phản hồi đăng nhập sau 15 giây.");
+        if (this.connectionTimer !== null) clearTimeout(this.connectionTimer);
+        const loginSocket = this.socket;
+        this.connectionTimer = setTimeout(() => {
+          if (this.socket !== loginSocket || loginSocket.readyState >= 2 || this.state !== "waiting-login") return;
+          this.emit("error", { message: "Máy chủ không phản hồi đăng nhập sau 15 giây." });
+          this.setState("timeout");
+          loginSocket.close(4000, "login timeout");
+        }, 15000);
         const loginPacket = this.codec.encode(P.CMD.NOT_LOGIN, P.buildLogin(this.credentials.username, this.credentials.password, this.clientOptions).slice(3));
         this.send(loginPacket);
         // The password is no longer needed after the login frame is sent.
