@@ -58,3 +58,6 @@ assert.equal(readyDecoded.command, P.CMD.NOT_MAP);
 assert.equal(readyDecoded.payload[0], P.CMD.CLIENT_OK & 255);
 
 console.log("protocol tests passed");
+
+const move = P.buildPlayerMove(321, 144);
+assert.deepEqual(Array.from(move), [1, 65, 0, 144]);
