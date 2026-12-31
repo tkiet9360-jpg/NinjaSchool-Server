@@ -4,6 +4,7 @@ on:
     branches: [h5-client]
     paths:
       - "web-client/**"
+      - "h5-gateway/**"
       - "websocket-bridge/**"
       - "src/**"
       - "server.properties"
@@ -20,6 +21,8 @@ on:
     branches: [h5-client]
     paths:
       - "web-client/**"
+      - "h5-gateway/**"
+      - "websocket-bridge/**"
       - "src/**"
       - "server.properties"
       - "nbproject/**"
@@ -41,7 +44,7 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: |
-          for file in web-client/*.js websocket-bridge/*.js; do node --check "$file"; done
+          for file in web-client/*.js h5-gateway/*.js websocket-bridge/*.js; do node --check "$file"; done
       - name: Test framing and login primitives
         run: node web-client/protocol.test.js
       - name: Test server data packet decoders
