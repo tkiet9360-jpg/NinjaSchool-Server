@@ -31,3 +31,6 @@ A binary WebSocket-to-TCP bridge skeleton is now in [`websocket-bridge/`](../tre
 - The first server response after login is `UPDATE_VERSION`, containing version and appearance-part data. The client currently reports this packet but does not parse it or finish the client-ready/update-data sequence.
 - Character protocol details verified from the Java handlers: SELECT_PLAYER carries a Java UTF character name; CREATE_PLAYER carries UTF name, gender byte, and head-id byte. Character list response is SELECT_PLAYER with count then gender/name/class/level and four part IDs per character.
 - Do not use a real account until the bridge is secured and the protocol has been tested end-to-end. The bridge must not be exposed as an unauthenticated public TCP proxy.
+
+- The browser transport now recognizes the server's `NOT_MAP` envelope and its `UPDATE_VERSION` / `SELECT_PLAYER` subcommands. Character-list decoding is implemented for the verified server response layout. `CLIENT_OK` is also wrapped inside `NOT_MAP`, matching the Java dispatcher.
+- The client still does not decode the large version/data/map/item/skill payloads or render the real character/map assets. Do not treat the prototype as a playable complete client yet.
