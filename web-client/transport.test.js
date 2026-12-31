@@ -96,3 +96,17 @@ playerClient.handlePacket({ command: P.CMD.SUB_COMMAND, payload: Uint8Array.from
 assert.equal(loadedPlayer.name,"NinjaH5");
 assert.equal(loadedPlayer.hp,450);
 assert.equal(playerClient.state,"in-game");
+
+const chatClient = new Transport({ url: "wss://bridge.example/game" });
+chatClient.socket = { readyState: FakeWebSocket.OPEN, send(data) { this.last = Uint8Array.from(data); } };
+chatClient.codec.setKey([0x35]);
+chatClient.sendChatMap("Xin chào");
+const chatReader = new P.Codec(); chatReader.setKey([0x35]);
+const chatPacket = chatReader.push(chatClient.socket.last)[0];
+assert.equal(chatPacket.command, P.CMD.CHAT_MAP);
+assert.equal(P.readUTF(chatPacket.payload, 0).value, "Xin chào");
+let receivedChat;
+chatClient.addEventListener("chat", e => { receivedChat = e.detail; });
+chatClient.handlePacket({ command: P.CMD.CHAT_MAP, payload: P.payloadWriter().int(9).utf("Hello").bytes() });
+assert.deepEqual(receivedChat, { playerId: 9, message: "Hello" });
+assert.throws(() => chatClient.sendChatMap("x".repeat(51)), /50/);
