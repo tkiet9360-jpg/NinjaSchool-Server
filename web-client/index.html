@@ -10,6 +10,7 @@
 <body>
   <main id="app">
     <header class="topbar"><strong>忍者 NINJA SCHOOL</strong><span id="connection">BẢN H5 • ĐANG CHẠY THỬ</span></header>
+    <section class="connect-panel" aria-label="Kết nối máy chủ"><div class="connect-title">KẾT NỐI MÁY CHỦ NINJA SCHOOL</div><label>Địa chỉ WebSocket bảo mật (WSS)<input id="bridgeUrl" type="url" placeholder="wss://địa-chỉ-cầu-nối/game" autocomplete="url"></label><div class="credentials"><label>Tài khoản<input id="username" autocomplete="username" placeholder="Tên tài khoản"></label><label>Mật khẩu<input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"></label></div><button id="connectBtn" type="button">KẾT NỐI / ĐĂNG NHẬP</button><p id="netStatus" role="status">Chưa kết nối. Cần máy chủ Java và cầu nối WSS đang hoạt động.</p><div id="characterArea" hidden><strong>Nhân vật nhận từ máy chủ</strong><ul id="characterList"></ul></div><div id="serverMessages" aria-live="polite"></div></section>
     <section class="stage-wrap">
       <canvas id="game" width="960" height="540" aria-label="Màn hình game Ninja School"></canvas>
       <div class="hud"><span>LV. 1</span><span>HP <i></i></span><span>MP <b></b></span></div>
@@ -31,5 +32,6 @@
   <script src="./data.js"></script>
   <script src="./transport.js"></script>
   <script src="./game.js"></script>
+  <script src="./connection-ui.js"></script>
 </body>
 </html>
