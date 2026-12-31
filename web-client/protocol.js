@@ -177,7 +177,23 @@
 
   function buildSelectPlayer(playerName) { return buildNotMap(CMD.SELECT_PLAYER, payloadWriter().utf(playerName).bytes()); }
   function buildCreatePlayer(name, gender, head) { return buildNotMap(CMD.CREATE_PLAYER, payloadWriter().utf(name).byte(gender).byte(head).bytes()); }
-  function buildClientOk() { return buildNotMap(CMD.CLIENT_OK, []); }\n\n  function parseCharacterList(payload) {\n    const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);\n    let p = 0;\n    const need = n => { if (p + n > b.length) throw new RangeError("Truncated character list"); };\n    const byte = () => { need(1); return b[p++]; };\n    const short = () => { need(2); const v = (b[p] << 8) | b[p + 1]; p += 2; return v > 32767 ? v - 65536 : v; };\n    const utf = () => { const r = readUTF(b, p); p = r.nextOffset; return r.value; };\n    const sub = signed(byte());\n    if (sub !== CMD.SELECT_PLAYER) throw new Error("Not a SELECT_PLAYER response");\n    const count = byte(), characters = [];\n    for (let i = 0; i < count; i++) {\n      characters.push({ gender: byte(), name: utf(), className: utf(), level: byte(), head: short(), body: short(), leg: short(), weapon: short() });\n    }\n    return { characters, bytesRead: p, trailingBytes: b.length - p };\n  }
+  function buildClientOk() { return buildNotMap(CMD.CLIENT_OK, []); }
+
+  function parseCharacterList(payload) {
+    const b = payload instanceof Uint8Array ? payload : Uint8Array.from(payload || []);
+    let p = 0;
+    const need = n => { if (p + n > b.length) throw new RangeError("Truncated character list"); };
+    const byte = () => { need(1); return b[p++]; };
+    const short = () => { need(2); const v = (b[p] << 8) | b[p + 1]; p += 2; return v > 32767 ? v - 65536 : v; };
+    const utf = () => { const r = readUTF(b, p); p = r.nextOffset; return r.value; };
+    const sub = signed(byte());
+    if (sub !== CMD.SELECT_PLAYER) throw new Error("Not a SELECT_PLAYER response");
+    const count = byte(), characters = [];
+    for (let i = 0; i < count; i++) {
+      characters.push({ gender: byte(), name: utf(), className: utf(), level: byte(), head: short(), body: short(), leg: short(), weapon: short() });
+    }
+    return { characters, bytesRead: p, trailingBytes: b.length - p };
+  }
 
   const api = { CMD, Codec, frame, payloadWriter, writeUTF, readUTF, wrapNotLogin, buildClientInfo, buildLogin, buildNotMap, buildSelectPlayer, buildCreatePlayer, buildClientOk, parseCharacterList };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
