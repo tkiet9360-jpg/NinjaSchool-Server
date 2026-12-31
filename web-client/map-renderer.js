@@ -22,6 +22,21 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
   const world = { map:null, grid:null, player:{x:0,y:0}, client:null, lastSend:0 };
   const TILE=24;
   const palette=["#263b42","#36534a","#49604a","#6d6548","#5c5144","#3d4c5a","#777052","#435b63"];
+  const tileImages=new Map();
+  const tilePending=new Set();
+  const assetRoots=["/data/x1/Small","../data/x1/Small","./data/x1/Small"];
+  function requestTileImage(id){
+    if(tileImages.has(id)||tilePending.has(id))return;
+    tilePending.add(id);
+    const tryRoot=index=>{
+      if(index>=assetRoots.length){tilePending.delete(id);tileImages.set(id,null);return;}
+      const img=new Image();
+      img.onload=()=>{tilePending.delete(id);tileImages.set(id,img);};
+      img.onerror=()=>tryRoot(index+1);
+      img.src=assetRoots[index]+id+".png";
+    };
+    tryRoot(0);
+  }
   const parseMapBytes = parseNinjaSchoolMapBytes;
   function loadMap(id) {
     const paths=["../data/map/"+id,"/data/map/"+id,"./data/map/"+id];
@@ -69,7 +84,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = { parseMap
       }
       (m.items||[]).forEach(o=>marker(o.x,o.y,"#f1c75b","◆",5));
       (m.npcs||[]).forEach(o=>marker(o.x,o.y,"#70c6f2","NPC",7));
-      (m.mobs||[]).forEach(o=>marker(o.x,o.y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7));
+      (m.mobs||[]).forEach(o=>{
+        if(o.disabled || o.hp<=0)return;
+        const x=o.x,y=o.y;
+        marker(x,y,o.isBoss?"#ff6d76":"#ed9a54",o.isBoss?"B":"Q",o.isBoss?10:7);
+        const ratio=o.maxHp>0?Math.max(0,Math.min(1,o.hp/o.maxHp)):0;
+        ctx.fillStyle="#111827";ctx.fillRect(x-13,y+11,26,4);
+        ctx.fillStyle=ratio>.5?"#48d17c":ratio>.2?"#e8bd55":"#ee6262";
+        ctx.fillRect(x-13,y+11,26*ratio,4);
+      });
       (m.dummies||[]).forEach(o=>marker(o.x,o.y,"#c6a4ee","•",6));
       marker(world.player.x,world.player.y,"#f7e3a2","Bạn",9);
       ctx.restore();
