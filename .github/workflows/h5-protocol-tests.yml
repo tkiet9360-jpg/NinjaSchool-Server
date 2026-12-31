@@ -5,11 +5,21 @@ on:
     paths:
       - "web-client/**"
       - "websocket-bridge/**"
+      - "src/**"
+      - "server.properties"
+      - "nbproject/**"
+      - "build.xml"
+      - "lib/**"
       - ".github/workflows/h5-protocol-tests.yml"
   pull_request:
     branches: [h5-client]
     paths:
       - "web-client/**"
+      - "src/**"
+      - "server.properties"
+      - "nbproject/**"
+      - "build.xml"
+      - "lib/**"
       - ".github/workflows/h5-protocol-tests.yml"
 jobs:
   protocol:
