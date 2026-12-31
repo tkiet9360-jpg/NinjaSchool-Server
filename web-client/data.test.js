@@ -44,7 +44,7 @@ assert.equal(pa.isMainchar,false);
 assert.equal(pa.trailingBytes,0);
 
 const oldMobPacket = w().short(12).byte(2).byte(1).int(3).raw([1,2,3])
- .bool(true).byte(2).byte(4).byte(5).byte(1).byte(2).byte(3)
+ .bool(true).byte(2).byte(4).byte(5).byte(1).byte(2).byte(2).byte(3)
  .int(1).byte(1).byte(0).byte(10).byte(20).byte(30).byte(40)
  .short(1).byte(1).short(-3).short(5).byte(0).short(1).short(99).bytes();
 const oldMob = D.parseMobTemplate(oldMobPacket);
