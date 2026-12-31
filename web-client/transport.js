@@ -129,12 +129,16 @@
         return;
       }
       if (packet.command === P.CMD.TELEPORT_TRAIN) {
-        if (packet.payload.length < 5) {
+        if (packet.payload.length < 1) {
           this.emit("error", { message: "Invalid TELEPORT_TRAIN packet" });
           return;
         }
         const view = new DataView(packet.payload.buffer, packet.payload.byteOffset, packet.payload.byteLength);
         const type = view.getInt8(0);
+        if (packet.payload.length < (type >= 0 ? 9 : 5)) {
+          this.emit("error", { message: "Truncated TELEPORT_TRAIN packet" });
+          return;
+        }
         const detail = type >= 0
           ? { type, playerId: view.getInt32(1), x: view.getInt16(5), y: view.getInt16(7) }
           : { type, range: view.getInt32(1) };
