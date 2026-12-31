@@ -9,6 +9,7 @@ This branch contains an H5 browser client and a WebSocket-to-TCP bridge for the 
 - Build command: `ant -noinput clean jar`.
 - Main class: `com.tgame.ninja.server.GameServer`.
 - Runtime configuration: `server.properties` in the process working directory.
+- Required runtime environment variables: `SERVER_PASSWORD`, `DATABASE_PASSWORD`, and `DATABASE2_PASSWORD`. The Java server now refuses to start if any is missing; keep these values in the hosting provider's secret environment settings, never in Git.
 - Required original game assets: keep the repository's `data/` directory alongside the server runtime; the server loads files under `data/link/`.
 - Database schemas: `ninja.sql` and `tgame.sql` are both present in the repository. Review/import them into separate databases matching the configured database names before starting the server.
 
@@ -24,6 +25,7 @@ This branch contains an H5 browser client and a WebSocket-to-TCP bridge for the 
 ## Secrets and safety
 
 - Never commit database passwords, API tokens, or production credentials.
+- The tracked `server.properties` has its password fields blank. Supply the three required values as environment secrets at runtime.
 - The checked-in `server.properties` is a template/configuration file and currently uses localhost database endpoints; create a deployment-specific copy on the server.
 - Restrict bridge origins, connections, and network access. Origin filtering is not user authentication; add an authentication/rate-limit layer before opening the service to public users.
 - Do not publish the Java server until database imports, asset paths, account login, character selection, and a two-client session have been verified.
