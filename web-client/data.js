@@ -1,0 +1,100 @@
+/* Verified decoders for NOT_MAP UPDATE_DATA / ITEM / MAP / SKILL payloads.
+ * Payload arguments include the NOT_MAP subcommand as byte zero.
+ */
+(function (root) {
+  "use strict";
+  const P = root.NinjaSchoolProtocol;
+  if (!P) throw new Error("Load protocol.js before data.js");
+
+  class Reader {
+    constructor(bytes) { this.b = bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes || []); this.p = 0; }
+    need(n) { if (!Number.isSafeInteger(n) || n < 0 || this.p + n > this.b.length) throw new RangeError("Truncated or invalid server data packet at byte " + this.p); }
+    u8() { this.need(1); return this.b[this.p++]; }
+    i8() { const n = this.u8(); return n > 127 ? n - 256 : n; }
+    bool() { const n = this.u8(); if (n !== 0 && n !== 1) throw new Error("Invalid Java boolean"); return n === 1; }
+    i16() { this.need(2); const n = (this.b[this.p] << 8) | this.b[this.p + 1]; this.p += 2; return n > 32767 ? n - 65536 : n; }
+    u16() { this.need(2); const n = (this.b[this.p] << 8) | this.b[this.p + 1]; this.p += 2; return n; }
+    i32() { this.need(4); const d = new DataView(this.b.buffer, this.b.byteOffset + this.p, 4); const n = d.getInt32(0); this.p += 4; return n; }
+    i64() { this.need(8); const d = new DataView(this.b.buffer, this.b.byteOffset + this.p, 8); const n = d.getBigInt64(0); this.p += 8; return n; }
+    utf() { const x = P.readUTF(this.b, this.p); this.p = x.nextOffset; return x.value; }
+    blob() { const n = this.i32(); if (n < 0 || n > 16777216) throw new RangeError("Invalid binary blob length: " + n); this.need(n); const v = this.b.slice(this.p, this.p + n); this.p += n; return v; }
+    count8(label) { const n = this.u8(); if (n > 250) throw new RangeError("Unreasonable " + label + " count: " + n); return n; }
+    done() { return { bytesRead: this.p, trailingBytes: this.b.length - this.p }; }
+  }
+  function begin(payload, command) {
+    const r = new Reader(payload), sub = r.i8();
+    if (sub !== command) throw new Error("Unexpected NOT_MAP subcommand " + sub + "; expected " + command);
+    return r;
+  }
+  function intTable(r, name) { const n = r.count8(name); const values = []; for (let i=0;i<n;i++) values.push(r.i32()); return values; }
+
+  function parseData(payload) {
+    const r = begin(payload, P.CMD.UPDATE_DATA);
+    const version = r.u8();
+    const assets = { arrow:r.blob(), effect:r.blob(), image:r.blob(), part:r.blob(), skill:r.blob() };
+    const taskCount = r.count8("task");
+    const tasks = [];
+    for (let i=0;i<taskCount;i++) { const n=r.count8("task entry"); const entries=[]; for(let j=0;j<n;j++) entries.push({id:r.u8(),mapId:r.u8()}); tasks.push(entries); }
+    const expCount = r.count8("experience"); const experience=[]; for(let i=0;i<expCount;i++) experience.push(r.i64());
+    const upgrades = {
+      crystals:intTable(r,"crystals"), upClothe:intTable(r,"upClothe"), upAdorn:intTable(r,"upAdorn"),
+      upWeapon:intTable(r,"upWeapon"), coinUpCrystals:intTable(r,"coinUpCrystals"),
+      coinUpClothes:intTable(r,"coinUpClothes"), coinUpAdorns:intTable(r,"coinUpAdorns"),
+      coinUpWeapons:intTable(r,"coinUpWeapons"), goldUps:intTable(r,"goldUps"),
+      maxPercents:intTable(r,"maxPercents")
+    };
+    const effectCount=r.count8("effect template"), effects=[];
+    for(let i=0;i<effectCount;i++) effects.push({id:r.u8(),type:r.u8(),name:r.utf(),iconId:r.i16()});
+    return {version,assets,tasks,experience,upgrades,effects,...r.done()};
+  }
+
+  function parseItem(payload) {
+    const r=begin(payload,P.CMD.UPDATE_ITEM), version=r.u8();
+    const optionCount=r.count8("item option"), options=[];
+    for(let i=0;i<optionCount;i++) options.push({name:r.utf(),type:r.u8()});
+    const n=r.u16(); if(n>20000) throw new RangeError("Unreasonable item template count");
+    const items=[];
+    for(let i=0;i<n;i++) items.push({type:r.u8(),gender:r.u8(),name:r.utf(),description:r.utf(),level:r.u8(),iconId:r.i16(),part:r.i16(),isUpToUp:r.bool()});
+    return {version,options,items,...r.done()};
+  }
+
+  function parseMap(payload) {
+    const r=begin(payload,P.CMD.UPDATE_MAP), version=r.u8();
+    const mapCount=r.count8("map"), maps=[]; for(let i=0;i<mapCount;i++) maps.push(r.utf());
+    const playerCount=r.count8("player template"), players=[];
+    for(let i=0;i<playerCount;i++) {
+      const player={name:r.utf(),headId:r.i16(),bodyId:r.i16(),legId:r.i16(),menus:[]};
+      const groups=r.count8("menu group");
+      for(let j=0;j<groups;j++){const count=r.count8("menu item"),menu=[];for(let k=0;k<count;k++)menu.push(r.utf());player.menus.push(menu);}
+      players.push(player);
+    }
+    const npcCount=r.count8("NPC"),npcs=[];
+    for(let i=0;i<npcCount;i++) npcs.push({type:r.u8(),name:r.utf(),hp:r.i32(),rangeMove:r.u8(),speed:r.u8()});
+    return {version,maps,players,npcs,...r.done()};
+  }
+
+  function parseSkill(payload) {
+    const r=begin(payload,P.CMD.UPDATE_SKILL),version=r.u8();
+    const optionCount=r.count8("skill option"),options=[];for(let i=0;i<optionCount;i++)options.push(r.utf());
+    const classCount=r.count8("class"),classes=[];
+    for(let i=0;i<classCount;i++) {
+      const cls={name:r.utf(),templates:[]},templateCount=r.count8("skill template");
+      for(let j=0;j<templateCount;j++) {
+        const t={id:r.u8(),name:r.utf(),maxPoint:r.u8(),type:r.u8(),iconId:r.i16(),description:r.utf(),levels:[]};
+        const levelCount=r.count8("skill level");
+        for(let k=0;k<levelCount;k++) {
+          const s={skillId:r.i16(),point:r.u8(),level:r.u8(),manaUse:r.i16(),timeReplay:r.i32(),dx:r.i16(),dy:r.i16(),maxFight:r.u8(),options:[]};
+          const optionN=r.count8("skill parameter");
+          for(let z=0;z<optionN;z++)s.options.push({param:r.i16(),templateId:r.u8()});
+          t.levels.push(s);
+        }
+        cls.templates.push(t);
+      }
+      classes.push(cls);
+    }
+    return {version,options,classes,...r.done()};
+  }
+
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseSkill});
+  if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
+})(typeof globalThis!=="undefined"?globalThis:this);
