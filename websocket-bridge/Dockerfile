@@ -1,8 +1,14 @@
 FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm install --omit=dev
-COPY server.js ./
+
 ENV NODE_ENV=production
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install --omit=dev --no-audit --no-fund \
+    && npm cache clean --force
+
+COPY --chown=node:node server.js ./
+USER node
+
 EXPOSE 8080
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
