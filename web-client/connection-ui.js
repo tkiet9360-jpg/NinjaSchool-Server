@@ -49,17 +49,18 @@
     if(!cls)return;
     const panel=$("skillPanel"), buttons=$("skillButtons");
     buttons.replaceChildren();
+    const learned=new Set((player.skillIds||[]).map(Number));
     const seen=new Set();
     cls.templates.forEach(template=>{
-      const level=template.levels[template.levels.length-1];
-      if(!level || !Number.isInteger(level.skillId) || seen.has(level.skillId))return;
-      seen.add(level.skillId);
+      const skillId=Number(template.id);
+      if(!Number.isInteger(skillId) || !learned.has(skillId) || seen.has(skillId))return;
+      seen.add(skillId);
       const btn=document.createElement("button");
       btn.type="button"; btn.textContent=template.name;
       btn.title=template.description || template.name;
       btn.addEventListener("click",()=>{
         if(!client){show("Chưa kết nối máy chủ.",true);return;}
-        try{client.selectSkill(level.skillId);show("Đã gửi chọn kỹ năng: "+template.name);}
+        try{client.selectSkill(skillId);show("Đã gửi chọn kỹ năng: "+template.name);}
         catch(err){show(err.message,true);}
       });
       buttons.append(btn);
