@@ -38,10 +38,15 @@ serverWriter.setKey([0x35]);
 const versionFrame = P.buildNotMap(P.CMD.UPDATE_VERSION, [1, 2, 3, 4]);
 ws.receive(serverWriter.encode(P.CMD.NOT_MAP, versionFrame.slice(3)));
 assert.equal(client.state, "waiting-character-list");
-assert.equal(ws.sent.length, 4);
+assert.equal(ws.sent.length, 8);
 
-const ack = serverReader.push(ws.sent[3])[0];
-assert.equal(ack.command, P.CMD.NOT_MAP);
-assert.equal(ack.payload[0], P.CMD.CLIENT_OK & 255);
+const postLogin = serverReader.push(new Uint8Array(ws.sent.slice(3).flatMap(frame => Array.from(frame))));
+assert.equal(postLogin.length, 5);
+assert.equal(postLogin[0].command, P.CMD.NOT_MAP);
+assert.equal(postLogin[0].payload[0], P.CMD.CLIENT_OK & 255);
+assert.deepEqual(postLogin.slice(1).map(packet => packet.payload[0]), [
+  P.CMD.UPDATE_DATA & 255, P.CMD.UPDATE_MAP & 255,
+  P.CMD.UPDATE_SKILL & 255, P.CMD.UPDATE_ITEM & 255
+]);
 assert.ok(states.includes("waiting-character-list"));
 console.log("transport handshake tests passed");
