@@ -35,6 +35,7 @@ assert.equal(state.mainPlayerAppearance.facingRight,true);
 assert.deepEqual(state.player,{x:144,y:264});
 assert.equal(applyPlayerMove(state,{playerId:101,x:120,y:264}),true);
 assert.equal(state.mainPlayerAppearance.facingRight,false);
+assert.ok(state.mainPlayerAppearance.movingUntil>Date.now());
 assert.equal(state.mainPlayerAppearance.x,120);
 
 assert.equal(applyPlayerAppearance(state,{
@@ -50,6 +51,7 @@ assert.equal(applyPlayerMove(state,{playerId:202,x:324,y:384}),true);
 assert.equal(state.players.get(202).facingRight,true);
 assert.equal(applyPlayerMove(state,{playerId:202,x:300,y:384}),true);
 assert.equal(state.players.get(202).facingRight,false);
+assert.ok(state.players.get(202).movingUntil>Date.now());
 assert.deepEqual(
   {x:state.players.get(202).x,y:state.players.get(202).y},
   {x:300,y:384}
