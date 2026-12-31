@@ -213,6 +213,12 @@
       if (!Number.isInteger(skillId) || skillId < -32768 || skillId > 32767) throw new RangeError("Skill ID must be a signed 16-bit integer");
       this.send(this.codec.encode(P.CMD.SKILL_SELECT, P.buildSkillSelect(skillId).slice(3)));
     }
+    attackNpc(indices) {
+      this.send(this.codec.encode(P.CMD.PLAYER_ATTACK_NPC, P.buildAttackNpc(indices).slice(3)));
+    }
+    attackPlayer(playerIds) {
+      this.send(this.codec.encode(P.CMD.PLAYER_ATTACK_PLAYER, P.buildAttackPlayer(playerIds).slice(3)));
+    }
     sendChatMap(message) {
       const text = String(message || "").trim();
       if (!text) return;
