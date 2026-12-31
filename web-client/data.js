@@ -95,6 +95,22 @@
     return {version,options,classes,...r.done()};
   }
 
+  function parsePlayerLoad(payload) {
+    const r = new Reader(payload);
+    const player = { playerId:r.i32(), clanName:r.utf() };
+    if(player.clanName) player.clanType=r.u8();
+    player.taskFinish=r.u8(); player.gender=r.u8(); player.headPart=r.i16();
+    player.speed=r.u8(); player.name=r.utf(); player.pk=r.u8(); player.pkType=r.u8();
+    player.hpFull=r.i32(); player.hp=r.i32(); player.mpFull=r.i32(); player.mp=r.i32();
+    player.exp=r.i64(); player.expDown=r.i64(); player.hpBuff=r.i16(); player.mpBuff=r.i16();
+    player.classId=r.u8(); player.potentialPoints=r.i16(); player.strength=r.i16(); player.agility=r.i16();
+    player.hpPotential=r.i32(); player.mpPotential=r.i32(); player.skillPoints=r.i16();
+    const skillCount=r.u8(); player.skillIds=[];
+    for(let i=0;i<skillCount;i++) player.skillIds.push(r.i16());
+    player.xu=r.i32(); player.yen=r.i32(); player.luong=r.i32(); player.bagCapacity=r.u8();
+    return {...player,remaining:r.b.slice(r.p),...r.done()};
+  }
+
   function parseMapInfo(payload) {
     const r = new Reader(payload);
     const map = {
@@ -121,6 +137,6 @@
     return {...map,...r.done()};
   }
 
-  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parseSkill});
+  root.NinjaSchoolData = Object.freeze({Reader,parseData,parseItem,parseMap,parseMapInfo,parsePlayerLoad,parseSkill});
   if(typeof module!=="undefined"&&module.exports)module.exports=root.NinjaSchoolData;
 })(typeof globalThis!=="undefined"?globalThis:this);
