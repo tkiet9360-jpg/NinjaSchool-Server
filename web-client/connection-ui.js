@@ -37,7 +37,19 @@
       }
       renderSkills();
     });
-    ["data","items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
+    c.addEventListener("data", e => {
+      const detail=e.detail||{};
+      window.NinjaSchoolAssets={
+        version:detail.version,
+        arrow:detail.assets?.arrow,
+        effect:detail.assets?.effect,
+        image:detail.assets?.image,
+        part:detail.assets?.part,
+        skill:detail.assets?.skill
+      };
+      addMessage("Đã nhận bộ tài nguyên gốc từ máy chủ • ảnh "+(detail.assets?.image?.length||0)+" byte • ghép bộ phận "+(detail.assets?.part?.length||0)+" byte.");
+    });
+    ["items","maps"].forEach(type=>c.addEventListener(type,e=>addMessage("Đã nhận dữ liệu "+type+" từ máy chủ ("+(e.detail.bytesRead??"") +" byte đọc).")));
     c.addEventListener("player-add", e => {
       const p=e.detail;
       window.NinjaSchoolWorld?.setPlayerAppearance(p);
