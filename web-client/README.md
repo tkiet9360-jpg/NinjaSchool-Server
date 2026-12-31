@@ -15,14 +15,14 @@ The connect panel requires a separately deployed WSS bridge URL, a running Java 
 - WSS transport that starts the session-key handshake, sends CLIENT_INFO and LOGIN, and handles selected server packet types.
 - Character-list packet decoder and request builders for character selection/creation.
 - Decoders for selected data, map, item, skill, map-info, and player-load packet layouts.
-- Experimental map renderer that reads original binary map files, loads individual `Small{id}.png` tile images from the original `data/x1`–`data/x4` assets, selects an image scale using device pixel ratio, and draws server-provided map entities. Missing tile images fall back to diagnostic colors. This is not yet the original client's complete atlas/layer renderer.
+- Experimental map renderer that reads original binary map files, loads individual `Small{id}.png` tile images from the original `data/x1`–`data/x4` assets, selects an image scale using device pixel ratio, draws server-provided map entities, and displays other players from decoded join/leave/movement packets using temporary labeled markers. Missing tile images fall back to diagnostic colors. This is not yet the original client's complete atlas/layer renderer.
 - Unit tests for protocol framing, data decoders, browser transport handshake, original binary map parsing, and device-pixel-ratio asset scale selection.
 
 ## Not implemented or not verified
 
 - No live Java server or WSS bridge is deployed by this repository.
 - No end-to-end account login or character creation/selection has been tested against a running server.
-- Original animated player/NPC/mob sprites and animation, complete original terrain/layer rendering, inventory, quests, shops, and the full multiplayer experience are not finished. The current HUD is populated from selected decoded player packets only.
+- Original animated player/NPC/mob sprites and animation (other players currently use temporary markers), complete original terrain/layer rendering, inventory, quests, shops, and the full multiplayer experience are not finished. The current HUD is populated from selected decoded player packets only.
 - Some server packet layouts are only partially decoded and must be verified with real server captures before relying on them.
 - The local demo movement/attack controls are not proof that real server-side movement or combat works.
 
