@@ -83,7 +83,7 @@ jobs:
             if docker compose exec -T database mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent; then break; fi
             sleep 2
           done
-          ninja_tables=$(docker compose exec -T database mariadb -uninjaapp -p"$DB_APP_PASSWORD" -Nse 'SHOW TABLES' ninja | wc -l)
+          ninja_tables=$(docker compose exec -T database mariadb --protocol=tcp -h127.0.0.1 -uninjaapp -p"$DB_APP_PASSWORD" -Nse 'SHOW TABLES' ninja | wc -l)
           tgame_tables=$(docker compose exec -T database mariadb -uninjaapp -p"$DB_APP_PASSWORD" -Nse 'SHOW TABLES' tgame | wc -l)
           test "$ninja_tables" -gt 0
           test "$tgame_tables" -gt 0
