@@ -61,5 +61,5 @@ for(const imageId of referencedImageIds){
   ));
   assert.ok(found,"Missing original extracted sprite Small"+imageId+".png at all scales");
 }
-assert.equal(referencedImageIds.size,146);
+assert.equal(referencedImageIds.size,1568);
 console.log("Original nj_image and nj_part table tests passed");
